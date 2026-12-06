@@ -63,6 +63,12 @@ func TestContext7Config(t *testing.T) {
 		if len(r) > 255 {
 			t.Errorf("rule longer than 255 chars (%d): %q", len(r), r)
 		}
+		// Context7 rejects a rule that looks like code ("string contains
+		// dangerous patterns", 2026-12-06 for a rule with braces and quotes),
+		// and one rejected rule disables all of them. Keep rules plain prose.
+		if strings.ContainsAny(r, "{}`$<>\"\\") || strings.Contains(r, "...") {
+			t.Errorf("rule contains code syntax Context7 rejects ({ } ` $ < > \" \\ or ...): %q", r)
+		}
 	}
 	for _, f := range cfg.ExcludeFiles {
 		if strings.ContainsRune(f, '/') {
