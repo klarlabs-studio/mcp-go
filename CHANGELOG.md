@@ -32,7 +32,7 @@ Planned as **v1.31.0** of `go.klarlabs.de/mote` and the final **v1.31.0** of
   keys.
 - The README, comparison and migration guide state factually how Mote differs
   from mark3labs/mcp-go and the official Go SDK.
-- Added `context7.json` for Context7 indexing and `TRADEMARK.md`.
+- Added `context7.json` for Context7 indexing.
 
 ## [1.30.1](https://github.com/klarlabs-studio/mcp-go/compare/v1.30.0...v1.30.1) - 2026-10-22
 

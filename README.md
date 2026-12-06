@@ -844,6 +844,4 @@ Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md)
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details. Forks are welcome; the
-[trademark policy](TRADEMARK.md) explains how a fork may and may not use the
-name Mote.
+MIT License - see [LICENSE](LICENSE) for details.
