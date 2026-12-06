@@ -1,34 +1,38 @@
 # Mote: Model Context Protocol for Go
 
-**Import path: `go.klarlabs.de/mcp`** (package `mcp`)
+**Import path: `go.klarlabs.de/mote`** (package `mote`)
 
 Mote is an independent Go framework for MCP servers and clients. It is not
-mark3labs/mcp-go or the official modelcontextprotocol/go-sdk; those also use
-a package named `mcp`, with different APIs. In Mote you register tools as
-typed Go functions through a builder (`srv.Tool("x").Handler(fn)`), and one
-middleware chain wraps every request.
+mark3labs/mcp-go or the official modelcontextprotocol/go-sdk (both use package
+`mcp`, with different APIs). In Mote you register tools as typed Go functions
+through a builder (`srv.Tool("x").Handler(fn)`), and one middleware chain
+wraps every request.
 
-[![Go Reference](https://pkg.go.dev/badge/go.klarlabs.de/mcp.svg)](https://pkg.go.dev/go.klarlabs.de/mcp)
-[![Go Report Card](https://goreportcard.com/badge/go.klarlabs.de/mcp)](https://goreportcard.com/report/go.klarlabs.de/mcp)
+[![Go Reference](https://pkg.go.dev/badge/go.klarlabs.de/mote.svg)](https://pkg.go.dev/go.klarlabs.de/mote)
+[![Go Report Card](https://goreportcard.com/badge/go.klarlabs.de/mote)](https://goreportcard.com/report/go.klarlabs.de/mote)
 [![CI](https://github.com/klarlabs-studio/mcp-go/actions/workflows/ci.yml/badge.svg)](https://github.com/klarlabs-studio/mcp-go/actions/workflows/ci.yml)
 ![Coverage](https://raw.githubusercontent.com/klarlabs-studio/mcp-go/badges/.badges/main/coverage.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 | | |
 |---|---|
-| Module / import path | `go.klarlabs.de/mcp` |
+| Module / import path | `go.klarlabs.de/mote` |
 | Repository | [github.com/klarlabs-studio/mcp-go](https://github.com/klarlabs-studio/mcp-go) |
-| Current release | v1.30.1 |
+| First release under this path | v1.31.0 (same API as `go.klarlabs.de/mcp` v1.30.1) |
 | Go | 1.25 or later |
 | MCP revisions | 2024-11-05 through 2026-07-28, negotiated per request |
 | Transports | stdio, Streamable HTTP, WebSocket, gRPC |
 
 ```bash
-go get go.klarlabs.de/mcp@latest
+go get go.klarlabs.de/mote@latest
 ```
 
-Mote was published as "Klarlabs mcp-go" up to v1.30.1. Only the name
-changed: the module path, the package name and the API are the same.
+> **Coming from `go.klarlabs.de/mcp`?** Mote was published as "Klarlabs mcp-go"
+> under that path up to v1.30.1. The API is unchanged; only the import path
+> (`go.klarlabs.de/mote`) and the package name (`mote`) are new. Existing code
+> keeps compiling: `go.klarlabs.de/mcp` v1.31.0 is a deprecated module that
+> forwards to Mote. See [Migrating from go.klarlabs.de/mcp](./docs/MIGRATION.md#from-goklarlabsdemcp-to-goklarlabsdemote)
+> for the one-command switch.
 
 ---
 
@@ -55,11 +59,11 @@ import (
     "context"
     "log"
 
-    "go.klarlabs.de/mcp"
+    "go.klarlabs.de/mote"
 )
 
 func main() {
-    srv := mcp.NewServer(mcp.ServerInfo{
+    srv := mote.NewServer(mote.ServerInfo{
         Name:    "example",
         Version: "0.1.0",
     })
@@ -70,7 +74,7 @@ func main() {
             return "Hello " + in.Name, nil
         })
 
-    log.Fatal(mcp.ServeStdio(context.Background(), srv))
+    log.Fatal(mote.ServeStdio(context.Background(), srv))
 }
 ```
 
@@ -149,22 +153,22 @@ Run the same server over:
 
 ```go
 // Stdio for CLI tools
-mcp.ServeStdio(ctx, srv)
+mote.ServeStdio(ctx, srv)
 
 // Streamable HTTP (stateless 2026-07-28 by default)
-mcp.ServeHTTP(ctx, srv, ":8080")
+mote.ServeHTTP(ctx, srv, ":8080")
 
 // Session-negotiated Streamable HTTP (2025-03-26)
-mcp.ServeHTTP(ctx, srv, ":8080", mcp.WithStreamableStateful())
+mote.ServeHTTP(ctx, srv, ":8080", mote.WithStreamableStateful())
 
 // Retired HTTP+SSE split
-mcp.ServeHTTP(ctx, srv, ":8080", mcp.WithLegacyHTTP())
+mote.ServeHTTP(ctx, srv, ":8080", mote.WithLegacyHTTP())
 
 // WebSocket for bidirectional communication
-mcp.ServeWebSocket(ctx, srv, ":8081")
+mote.ServeWebSocket(ctx, srv, ":8081")
 
 // gRPC for high-performance service-to-service
-mcp.ServeGRPC(ctx, srv, ":9090")
+mote.ServeGRPC(ctx, srv, ":9090")
 ```
 
 ### MCP Apps Support
@@ -183,8 +187,8 @@ srv.Tool("visualize").
 srv.Resource("ui://my-app/visualizer").
     Name("Visualizer").
     MimeType("text/html;profile=mcp-app").
-    Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-        return &mcp.ResourceContent{
+    Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+        return &mote.ResourceContent{
             URI:      uri,
             MimeType: "text/html;profile=mcp-app",
             Text:     visualizerHTML,
@@ -240,15 +244,17 @@ You can opt out — but safety is the default.
 
 ## How is Mote different from other Go MCP libraries?
 
-Three Go libraries for MCP share the package name `mcp`. Code written for one
-does not compile against another, so check the import path first:
+The other two Go MCP libraries both use the package name `mcp`, and so did Mote
+before v1.31.0. Code written for one library does not compile against
+another, so check the import path first:
 
 | | Mote (this repo) | mark3labs/mcp-go | Official Go SDK |
 |---|---|---|---|
-| Import path | `go.klarlabs.de/mcp` | `github.com/mark3labs/mcp-go/mcp`, `.../server` | `github.com/modelcontextprotocol/go-sdk/mcp` |
-| Create a server | `mcp.NewServer(mcp.ServerInfo{Name: ..., Version: ...})` | `server.NewMCPServer(name, version, ...)` | `mcp.NewServer(&mcp.Implementation{...}, opts)` |
+| Import path | `go.klarlabs.de/mote` | `github.com/mark3labs/mcp-go/mcp`, `.../server` | `github.com/modelcontextprotocol/go-sdk/mcp` |
+| Package name | `mote` | `mcp`, `server` | `mcp` |
+| Create a server | `mote.NewServer(mote.ServerInfo{Name: ..., Version: ...})` | `server.NewMCPServer(name, version, ...)` | `mcp.NewServer(&mcp.Implementation{...}, opts)` |
 | Register a tool | `srv.Tool("name").Description(...).Handler(fn)` | `s.AddTool(mcp.NewTool(...), handler)` | `mcp.AddTool(server, &mcp.Tool{...}, handler)` |
-| Serve over stdio | `mcp.ServeStdio(ctx, srv)` | `server.ServeStdio(s)` | `server.Run(ctx, &mcp.StdioTransport{})` |
+| Serve over stdio | `mote.ServeStdio(ctx, srv)` | `server.ServeStdio(s)` | `server.Run(ctx, &mcp.StdioTransport{})` |
 
 What Mote is built around:
 
@@ -264,8 +270,8 @@ What Mote is built around:
 - **Spec revisions negotiated per request**, from 2024-11-05 through the
   stateless 2026-07-28 revision (`server/discover`, `subscriptions/listen`,
   input-required retries), on the v1 module path.
-- **A client SDK** (`go.klarlabs.de/mcp/client`) and **test helpers**
-  (`go.klarlabs.de/mcp/testutil`) in the same module.
+- **A client SDK** (`go.klarlabs.de/mote/client`) and **test helpers**
+  (`go.klarlabs.de/mote/testutil`) in the same module.
 
 Moving code over from mark3labs/mcp-go or the official SDK? See the
 [migration guide](./docs/MIGRATION.md).
@@ -298,7 +304,7 @@ Want to add your project? Open a PR!
 ## Installation
 
 ```bash
-go get go.klarlabs.de/mcp
+go get go.klarlabs.de/mote
 ```
 
 Requires Go 1.25 or later.
@@ -307,9 +313,10 @@ Requires Go 1.25 or later.
 
 ## Documentation
 
-- [API Reference](https://pkg.go.dev/go.klarlabs.de/mcp)
+- [API Reference](https://pkg.go.dev/go.klarlabs.de/mote)
 - [Getting Started](./docs/GETTING_STARTED.md)
-- [Migration from mark3labs/mcp-go](./docs/MIGRATION.md)
+- [Migration guide](./docs/MIGRATION.md): from `go.klarlabs.de/mcp`, mark3labs/mcp-go or the official SDK
+- [ADR 0001: module path go.klarlabs.de/mote](./docs/adr/0001-module-path-mote.md)
 - [Comparison: Mote vs mark3labs/mcp-go vs the official Go SDK](./docs/COMPARISON.md)
 - [Examples](./examples/)
 - [MCP Specification](https://spec.modelcontextprotocol.io/)
@@ -396,9 +403,9 @@ type TableOutput struct {
 srv.Tool("extract_table").
     Description("Extract table data from a page").
     OutputSchema(TableOutput{}).
-    Handler(func(ctx context.Context, input ExtractInput) (mcp.StructuredResult, error) {
-        return mcp.StructuredResult{
-            Content:           []mcp.Content{mcp.NewTextContent("Found 3 rows")},
+    Handler(func(ctx context.Context, input ExtractInput) (mote.StructuredResult, error) {
+        return mote.StructuredResult{
+            Content:           []mote.Content{mote.NewTextContent("Found 3 rows")},
             StructuredContent: map[string]any{"headers": []string{"name", "age"}, "rows": [][]string{{"Alice", "30"}}},
         }, nil
     })
@@ -415,7 +422,7 @@ Add and remove tools at runtime, then notify connected clients:
 srv.Tool("fill_form").Handler(fillFormHandler)
 
 // Notify clients that the tool list changed
-session := mcp.SessionFromContext(ctx)
+session := mote.SessionFromContext(ctx)
 session.NotifyToolListChanged()
 
 // Remove a tool when it's no longer relevant
@@ -439,12 +446,12 @@ srv.Resource("file://{path}").
     Name("File").
     Description("Read file content").
     MimeType("text/plain").
-    Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
+    Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
         content, err := os.ReadFile(params["path"])
         if err != nil {
             return nil, err
         }
-        return &mcp.ResourceContent{
+        return &mote.ResourceContent{
             URI:      uri,
             MimeType: "text/plain",
             Text:     string(content),
@@ -460,12 +467,12 @@ Prompts are parameterized message templates:
 srv.Prompt("code-review").
     Description("Generate a code review prompt").
     Argument("language", "Programming language", true).
-    Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
-        return &mcp.PromptResult{
-            Messages: []mcp.PromptMessage{
+    Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
+        return &mote.PromptResult{
+            Messages: []mote.PromptMessage{
                 {
                     Role:    "user",
-                    Content: mcp.TextContent{Type: "text", Text: fmt.Sprintf("Review this %s code:", args["language"])},
+                    Content: mote.TextContent{Type: "text", Text: fmt.Sprintf("Review this %s code:", args["language"])},
                 },
             },
         }, nil
@@ -496,19 +503,19 @@ Add cross-cutting concerns with middleware:
 
 ```go
 // Use default production middleware stack.
-// logger is any mcp.Logger (see below).
-stack := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
+// logger is any mote.Logger (see below).
+stack := mote.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
 
-mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))
+mote.ServeStdio(ctx, srv, mote.WithMiddleware(stack...))
 ```
 
-`mcp.Logger` is a small interface, not `*slog.Logger`. Adapt your logger with
+`mote.Logger` is a small interface, not `*slog.Logger`. Adapt your logger with
 four methods:
 
 ```go
 type slogAdapter struct{ l *slog.Logger }
 
-func (a slogAdapter) attrs(fields []mcp.LogField) []any {
+func (a slogAdapter) attrs(fields []mote.LogField) []any {
     out := make([]any, 0, len(fields)*2)
     for _, f := range fields {
         out = append(out, f.Key, f.Value)
@@ -516,12 +523,12 @@ func (a slogAdapter) attrs(fields []mcp.LogField) []any {
     return out
 }
 
-func (a slogAdapter) Debug(msg string, f ...mcp.LogField) { a.l.Debug(msg, a.attrs(f)...) }
-func (a slogAdapter) Info(msg string, f ...mcp.LogField)  { a.l.Info(msg, a.attrs(f)...) }
-func (a slogAdapter) Warn(msg string, f ...mcp.LogField)  { a.l.Warn(msg, a.attrs(f)...) }
-func (a slogAdapter) Error(msg string, f ...mcp.LogField) { a.l.Error(msg, a.attrs(f)...) }
+func (a slogAdapter) Debug(msg string, f ...mote.LogField) { a.l.Debug(msg, a.attrs(f)...) }
+func (a slogAdapter) Info(msg string, f ...mote.LogField)  { a.l.Info(msg, a.attrs(f)...) }
+func (a slogAdapter) Warn(msg string, f ...mote.LogField)  { a.l.Warn(msg, a.attrs(f)...) }
+func (a slogAdapter) Error(msg string, f ...mote.LogField) { a.l.Error(msg, a.attrs(f)...) }
 
-var logger mcp.Logger = slogAdapter{slog.Default()}
+var logger mote.Logger = slogAdapter{slog.Default()}
 ```
 
 Built-in middleware:
@@ -538,7 +545,7 @@ Built-in middleware:
 
 > **Authentication is out of scope.** Mote never handles tokens, OAuth
 > flows, or credentials. On the client, inject auth via the supplied
-> `http.Client` transport (`mcp.WithHTTPClient`). On the server, terminate auth
+> `http.Client` transport (`mote.WithHTTPClient`). On the server, terminate auth
 > at the transport/proxy layer or in your own middleware.
 
 ### Enterprise Features
@@ -554,8 +561,8 @@ store for load-balanced deployments (a Redis implementation lives in
 // Bounded in-memory store (the default), here with a custom cap
 store := transport.NewInMemoryStore(transport.WithMaxSessions(50_000))
 
-mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithStreamableStateful(),
+mote.ServeHTTP(ctx, srv, ":8080",
+    mote.WithStreamableStateful(),
     transport.WithSessionStore(store),
 )
 ```
@@ -569,26 +576,26 @@ Cards, also publish `/mcp/server-card` and an AI Catalog:
 
 ```go
 manifest := srv.Manifest()
-discovery := mcp.NewServerDiscovery(&manifest,
-    mcp.WithDiscoveryEndpoints(mcp.ServerEndpoint{
+discovery := mote.NewServerDiscovery(&manifest,
+    mote.WithDiscoveryEndpoints(mote.ServerEndpoint{
         StreamableHTTP: "https://example.com/mcp",
     }),
-    mcp.WithDiscoveryOAuthMetadata(mcp.OAuthMetadata{
+    mote.WithDiscoveryOAuthMetadata(mote.OAuthMetadata{
         AuthorizationServers: []string{"https://auth.example.com"},
         ResourceIndicator:    "https://example.com/mcp",
     }),
-    mcp.WithDiscoveryAuthExtensions(mcp.AuthExtensions{
+    mote.WithDiscoveryAuthExtensions(mote.AuthExtensions{
         DPoP:  true,
         IDJAG: "https://auth.example.com/oauth/id-jag",
     }),
 )
-card := mcp.NewServerCardFromDiscovery(discovery,
-    mcp.WithServerCardName("com.example/my-server"),
+card := mote.NewServerCardFromDiscovery(discovery,
+    mote.WithServerCardName("com.example/my-server"),
 )
 
-mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithDiscovery(discovery),
-    mcp.WithServerCard(card),
+mote.ServeHTTP(ctx, srv, ":8080",
+    mote.WithDiscovery(discovery),
+    mote.WithServerCard(card),
 )
 ```
 
@@ -603,7 +610,7 @@ and polls `tasks/get` / `tasks/result` (or cancels with `tasks/cancel`):
 ```go
 srv.Tool("export-report").
     Description("Build a large report").
-    TaskSupport(mcp.TaskSupportOptional). // or TaskSupportRequired
+    TaskSupport(mote.TaskSupportOptional). // or TaskSupportRequired
     Handler(func(ctx context.Context, in ReportInput) (Report, error) {
         return buildReport(ctx, in) // ctx is cancelled by tasks/cancel
     })
@@ -636,11 +643,11 @@ Provide autocomplete suggestions for prompt arguments and resource URIs:
 
 ```go
 srv.PromptCompletion("code-review").
-    Handler(func(ctx context.Context, ref mcp.CompletionRef, arg mcp.CompletionArgument) (*mcp.CompletionResult, error) {
+    Handler(func(ctx context.Context, ref mote.CompletionRef, arg mote.CompletionArgument) (*mote.CompletionResult, error) {
         if arg.Name != "language" {
-            return &mcp.CompletionResult{}, nil
+            return &mote.CompletionResult{}, nil
         }
-        return &mcp.CompletionResult{
+        return &mote.CompletionResult{
             Values: []string{"go", "python", "typescript"},
         }, nil
     })
@@ -662,9 +669,9 @@ return `ErrNoRequestSender` for now.
 
 ```go
 // Request LLM completion from client (sampling)
-session := mcp.SessionFromContext(ctx)
-result, _ := session.CreateMessage(ctx, &mcp.CreateMessageRequest{
-    Messages:  []mcp.SamplingMessage{{Role: mcp.RoleUser, Content: mcp.Content{Type: "text", Text: "Summarize this"}}},
+session := mote.SessionFromContext(ctx)
+result, _ := session.CreateMessage(ctx, &mote.CreateMessageRequest{
+    Messages:  []mote.SamplingMessage{{Role: mote.RoleUser, Content: mote.Content{Type: "text", Text: "Summarize this"}}},
     MaxTokens: 512,
 })
 
@@ -673,15 +680,15 @@ roots, _ := session.ListRoots(ctx)
 
 // Send log messages to client (notifications/message)
 session.Info("my-server", "Processing complete")
-session.Log(mcp.LogLevelWarning, "my-server", map[string]any{"retry": 3})
+session.Log(mote.LogLevelWarning, "my-server", map[string]any{"retry": 3})
 
 // Notify clients of resource changes
 session.NotifyResourceUpdated("config://app")
 
 // Elicitation — ask the user for structured input mid-task
-elicitor := mcp.ElicitFromContext(ctx)
+elicitor := mote.ElicitFromContext(ctx)
 if elicitor != nil {
-    result, _ := elicitor.Elicit(ctx, &mcp.ElicitRequest{
+    result, _ := elicitor.Elicit(ctx, &mote.ElicitRequest{
         Message: "Multiple fields match 'Name'. Which one?",
         RequestedSchema: map[string]any{
             "type": "object",
@@ -697,12 +704,12 @@ if elicitor != nil {
 }
 
 // Channels — push messages proactively into the AI session
-channel := mcp.ChannelFromContext(ctx)
+channel := mote.ChannelFromContext(ctx)
 if channel != nil {
     channel.SendText("navigation", "Page navigated to /dashboard")
-    channel.Send(&mcp.ChannelMessage{
+    channel.Send(&mote.ChannelMessage{
         Channel:  "network",
-        Content:  mcp.NewTextContent("API response received"),
+        Content:  mote.NewTextContent("API response received"),
         Data:     map[string]any{"status": 200, "url": "/api/users"},
         Priority: "high",
     })
@@ -714,9 +721,9 @@ if channel != nil {
 Serve over Streamable HTTP (one `/mcp` endpoint; stateless 2026-07-28 by default):
 
 ```go
-mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithReadTimeout(30*time.Second),
-    mcp.WithWriteTimeout(30*time.Second),
+mote.ServeHTTP(ctx, srv, ":8080",
+    mote.WithReadTimeout(30*time.Second),
+    mote.WithWriteTimeout(30*time.Second),
 )
 ```
 
@@ -725,9 +732,9 @@ mcp.ServeHTTP(ctx, srv, ":8080",
 Serve over WebSocket for full-duplex communication:
 
 ```go
-mcp.ServeWebSocket(ctx, srv, ":8081",
-    mcp.WithWebSocketReadTimeout(30*time.Second),
-    mcp.WithWebSocketWriteTimeout(30*time.Second),
+mote.ServeWebSocket(ctx, srv, ":8081",
+    mote.WithWebSocketReadTimeout(30*time.Second),
+    mote.WithWebSocketWriteTimeout(30*time.Second),
 )
 ```
 
@@ -736,8 +743,8 @@ mcp.ServeWebSocket(ctx, srv, ":8081",
 Serve over gRPC with Protocol Buffers for high-performance service-to-service communication:
 
 ```go
-mcp.ServeGRPC(ctx, srv, ":9090",
-    mcp.WithGRPCShutdownTimeout(10*time.Second),
+mote.ServeGRPC(ctx, srv, ":9090",
+    mote.WithGRPCShutdownTimeout(10*time.Second),
 )
 ```
 
@@ -778,7 +785,7 @@ Test MCP servers without transport overhead:
 
 ```go
 func TestMyServer(t *testing.T) {
-    srv := mcp.NewServer(mcp.ServerInfo{Name: "test", Version: "1.0.0"})
+    srv := mote.NewServer(mote.ServerInfo{Name: "test", Version: "1.0.0"})
     srv.Tool("greet").Handler(greetHandler)
 
     tc := testutil.NewTestClient(t, srv)

@@ -10,8 +10,8 @@ import (
 	"os/exec"
 	"sync"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
 )
 
 // StdioTransport connects to an MCP server via subprocess stdio.

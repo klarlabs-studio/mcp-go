@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // Task registry bounds. The registry is an in-memory map that, left

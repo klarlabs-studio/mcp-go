@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 func TestResourcesList_ExcludesTemplates(t *testing.T) {

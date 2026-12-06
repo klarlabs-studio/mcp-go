@@ -1,14 +1,14 @@
 // Package mcp provides benchmarks for key operations.
-package mcp_test
+package mote_test
 
 import (
 	"context"
 	"encoding/json"
 	"testing"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/middleware"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/middleware"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // BenchmarkToolExecution measures tool execution performance.
@@ -18,10 +18,10 @@ func BenchmarkToolExecution(b *testing.B) {
 		B int `json:"b"`
 	}
 
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "benchmark-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools: true,
 		},
 	})
@@ -51,10 +51,10 @@ func BenchmarkToolExecution_WithContext(b *testing.B) {
 		B int `json:"b"`
 	}
 
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "benchmark-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools: true,
 		},
 	})
@@ -187,10 +187,10 @@ func BenchmarkSchemaGeneration(b *testing.B) {
 		}
 
 		for i := 0; i < b.N; i++ {
-			srv := mcp.NewServer(mcp.ServerInfo{
+			srv := mote.NewServer(mote.ServerInfo{
 				Name:    "benchmark",
 				Version: "1.0.0",
-				Capabilities: mcp.Capabilities{
+				Capabilities: mote.Capabilities{
 					Tools: true,
 				},
 			})
@@ -203,10 +203,10 @@ func BenchmarkSchemaGeneration(b *testing.B) {
 
 	b.Run("complex_struct", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
-			srv := mcp.NewServer(mcp.ServerInfo{
+			srv := mote.NewServer(mote.ServerInfo{
 				Name:    "benchmark",
 				Version: "1.0.0",
-				Capabilities: mcp.Capabilities{
+				Capabilities: mote.Capabilities{
 					Tools: true,
 				},
 			})
@@ -220,10 +220,10 @@ func BenchmarkSchemaGeneration(b *testing.B) {
 
 // BenchmarkResourceRead measures resource read performance.
 func BenchmarkResourceRead(b *testing.B) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "benchmark-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Resources: true,
 		},
 	})
@@ -231,8 +231,8 @@ func BenchmarkResourceRead(b *testing.B) {
 	srv.Resource("file://{path}").
 		Name("File").
 		Description("Read file content").
-		Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-			return &mcp.ResourceContent{
+		Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+			return &mote.ResourceContent{
 				URI:      uri,
 				MimeType: "text/plain",
 				Text:     "Hello, World!",
@@ -252,10 +252,10 @@ func BenchmarkResourceRead(b *testing.B) {
 
 // BenchmarkPromptGet measures prompt execution performance.
 func BenchmarkPromptGet(b *testing.B) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "benchmark-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Prompts: true,
 		},
 	})
@@ -263,10 +263,10 @@ func BenchmarkPromptGet(b *testing.B) {
 	srv.Prompt("greet").
 		Description("Generate a greeting").
 		Argument("name", "Name to greet", true).
-		Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
-			return &mcp.PromptResult{
-				Messages: []mcp.PromptMessage{
-					{Role: "user", Content: mcp.TextContent{Type: "text", Text: "Hello, " + args["name"]}},
+		Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
+			return &mote.PromptResult{
+				Messages: []mote.PromptMessage{
+					{Role: "user", Content: mote.TextContent{Type: "text", Text: "Hello, " + args["name"]}},
 				},
 			}, nil
 		})

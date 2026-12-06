@@ -41,7 +41,7 @@ func TestContext7Config(t *testing.T) {
 		{"$schema points at context7", cfg.Schema == "https://context7.com/schema/context7.json"},
 		{"projectTitle set, <= 100 chars", cfg.ProjectTitle != "" && len(cfg.ProjectTitle) <= 100},
 		{"description set, <= 500 chars", cfg.Description != "" && len(cfg.Description) <= 500},
-		{"description names the import path", strings.Contains(cfg.Description, "go.klarlabs.de/mcp")},
+		{"description names the import path", strings.Contains(cfg.Description, "go.klarlabs.de/mote")},
 		{"<= 50 folders", len(cfg.Folders) <= 50},
 		{"<= 50 excludeFolders", len(cfg.ExcludeFolders) <= 50},
 		{"<= 100 excludeFiles", len(cfg.ExcludeFiles) <= 100},
@@ -67,7 +67,7 @@ func TestContext7Config(t *testing.T) {
 			t.Errorf("folder %q does not exist", f)
 		}
 	}
-	if !strings.Contains(cfg.Rules[0], "go.klarlabs.de/mcp") {
+	if !strings.Contains(cfg.Rules[0], "go.klarlabs.de/mote") {
 		t.Errorf("first rule must state the import path")
 	}
 }

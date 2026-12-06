@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
 )
 
 type recordingNotifier struct {

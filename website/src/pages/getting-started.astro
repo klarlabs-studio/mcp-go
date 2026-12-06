@@ -30,7 +30,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <section>
       <h2>Installation</h2>
-      <pre><code>go get go.klarlabs.de/mcp</code></pre>
+      <pre><code>go get go.klarlabs.de/mote</code></pre>
     </section>
 
     <section>
@@ -42,7 +42,7 @@ import (
     "context"
     "log"
 
-    "go.klarlabs.de/mcp"
+    "go.klarlabs.de/mote"
 )
 
 // GreetInput defines the typed input for our tool.
@@ -53,7 +53,7 @@ type GreetInput struct {
 
 func main() {
     // Create a new MCP server with metadata.
-    srv := mcp.NewServer(mcp.ServerInfo{
+    srv := mote.NewServer(mote.ServerInfo{
         Name:    "hello-server",
         Version: "0.1.0",
     })
@@ -68,7 +68,7 @@ func main() {
         })
 
     // Start the server using stdio transport.
-    if err := mcp.ServeStdio(context.Background(), srv); err != nil {
+    if err := mote.ServeStdio(context.Background(), srv); err != nil {
         log.Fatal(err)
     }
 }`}</code></pre>
@@ -112,33 +112,33 @@ import (
     "log"
     "time"
 
-    "go.klarlabs.de/mcp"
+    "go.klarlabs.de/mote"
 )
 
 type GreetInput struct {
     Name string \`json:"name" jsonschema:"required"\`
 }
 
-// simpleLogger implements mcp.Logger for demonstration.
+// simpleLogger implements mote.Logger for demonstration.
 type simpleLogger struct{}
 
-func (l *simpleLogger) Info(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Info(msg string, fields ...mote.LogField) {
     fmt.Printf("[INFO] %s %v\\n", msg, formatFields(fields))
 }
 
-func (l *simpleLogger) Error(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Error(msg string, fields ...mote.LogField) {
     fmt.Printf("[ERROR] %s %v\\n", msg, formatFields(fields))
 }
 
-func (l *simpleLogger) Debug(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Debug(msg string, fields ...mote.LogField) {
     fmt.Printf("[DEBUG] %s %v\\n", msg, formatFields(fields))
 }
 
-func (l *simpleLogger) Warn(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Warn(msg string, fields ...mote.LogField) {
     fmt.Printf("[WARN] %s %v\\n", msg, formatFields(fields))
 }
 
-func formatFields(fields []mcp.LogField) string {
+func formatFields(fields []mote.LogField) string {
     if len(fields) == 0 {
         return ""
     }
@@ -153,7 +153,7 @@ func formatFields(fields []mcp.LogField) string {
 }
 
 func main() {
-    srv := mcp.NewServer(mcp.ServerInfo{
+    srv := mote.NewServer(mote.ServerInfo{
         Name:    "hello-server",
         Version: "0.1.0",
     })
@@ -170,9 +170,9 @@ func main() {
     // - Timeout enforcement
     // - Structured logging
     logger := &simpleLogger{}
-    middleware := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
+    middleware := mote.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
 
-    if err := mcp.ServeStdio(context.Background(), srv, mcp.WithMiddleware(middleware...)); err != nil {
+    if err := mote.ServeStdio(context.Background(), srv, mote.WithMiddleware(middleware...)); err != nil {
         log.Fatal(err)
     }
 }`}</code></pre>
@@ -182,12 +182,12 @@ func main() {
       <h2>Running over HTTP</h2>
       <p>The same server can run over Streamable HTTP. Just change the transport:</p>
       <pre><code>{`// Instead of:
-mcp.ServeStdio(ctx, srv)
+mote.ServeStdio(ctx, srv)
 
 // Use:
-mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithReadTimeout(30*time.Second),
-    mcp.WithWriteTimeout(30*time.Second),
+mote.ServeHTTP(ctx, srv, ":8080",
+    mote.WithReadTimeout(30*time.Second),
+    mote.WithWriteTimeout(30*time.Second),
 )`}</code></pre>
       <p>This exposes:</p>
       <ul>
@@ -206,7 +206,7 @@ mcp.ServeHTTP(ctx, srv, ":8080",
         <li><a href="/mcp-go/concepts">Concepts</a> — Learn about tools, resources, prompts, and middleware</li>
         <li><a href="/mcp-go/comparison">Comparison</a> — See how Mote differs from other MCP libraries</li>
         <li><a href="https://github.com/klarlabs-studio/mcp-go/tree/main/examples" target="_blank" rel="noopener">Examples</a> — Browse complete example servers</li>
-        <li><a href="https://pkg.go.dev/go.klarlabs.de/mcp" target="_blank" rel="noopener">API Reference</a> — Full Go documentation</li>
+        <li><a href="https://pkg.go.dev/go.klarlabs.de/mote" target="_blank" rel="noopener">API Reference</a> — Full Go documentation</li>
       </ul>
     </section>
   </article>

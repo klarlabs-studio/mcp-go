@@ -5,7 +5,7 @@ import (
 	"log"
 	"runtime/debug"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // PanicHandler is called when a panic is recovered.

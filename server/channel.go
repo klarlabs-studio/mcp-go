@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // ChannelMessage represents a message pushed to the client through a channel.

@@ -6,7 +6,7 @@
 //
 // Usage:
 //
-//	srv := mcp.NewServer("my-server", "1.0.0")
+//	srv := mote.NewServer(mote.ServerInfo{Name: "my-server", Version: "1.0.0"})
 //	srv.Tool("search").Handler(searchHandler)
 //
 //	grpcTransport := grpc.NewGRPC(":50051")
@@ -25,8 +25,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
-	"go.klarlabs.de/mcp/transport"
-	pb "go.klarlabs.de/mcp/transport/grpc/mcpv1"
+	"go.klarlabs.de/mote/transport"
+	pb "go.klarlabs.de/mote/transport/grpc/mcpv1"
 )
 
 // GRPC implements MCP transport over gRPC bidirectional streaming.

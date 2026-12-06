@@ -10,8 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // Stdio implements MCP transport over stdin/stdout.

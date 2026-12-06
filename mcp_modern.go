@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -11,9 +11,9 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
+	"go.klarlabs.de/mote/transport"
 )
 
 // This file implements the stateless "modern" request path (MCP 2026-07-28,

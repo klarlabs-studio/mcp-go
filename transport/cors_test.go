@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/transport"
 )
 
 func TestCORSHandler(t *testing.T) {

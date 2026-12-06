@@ -13,10 +13,13 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 const (
+	// instrumentationName stays the pre-rename module path on purpose: it is
+	// the OpenTelemetry scope users filter dashboards and alerts on, and the
+	// move to go.klarlabs.de/mote must not silently change telemetry.
 	instrumentationName = "go.klarlabs.de/mcp"
 )
 

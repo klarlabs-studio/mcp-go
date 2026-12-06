@@ -11,8 +11,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // defaultWSMaxMessageBytes bounds a single inbound WebSocket message. A

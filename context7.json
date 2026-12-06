@@ -1,8 +1,11 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Mote",
-  "description": "Mote: Model Context Protocol (MCP) for Go. A Go framework for building MCP servers and clients with typed tool handlers, generated JSON Schema, middleware, and stdio, Streamable HTTP, WebSocket and gRPC transports. Import path: go.klarlabs.de/mcp (package mcp).",
-  "folders": ["docs", "examples"],
+  "description": "Mote: Model Context Protocol (MCP) for Go. A Go framework for building MCP servers and clients with typed tool handlers, generated JSON Schema, middleware, and stdio, Streamable HTTP, WebSocket and gRPC transports. Import path go.klarlabs.de/mote (package mote); formerly go.klarlabs.de/mcp.",
+  "folders": [
+    "docs",
+    "examples"
+  ],
   "excludeFolders": [
     "website",
     "internal",
@@ -13,7 +16,9 @@
     "node_modules",
     "memory",
     ".roady",
-    ".github"
+    ".github",
+    "adr",
+    "compat"
   ],
   "excludeFiles": [
     "CHANGELOG.md",
@@ -27,17 +32,18 @@
     "revisions-roadmap.md"
   ],
   "rules": [
-    "Import Mote as go.klarlabs.de/mcp (package mcp). Do not mix it with github.com/mark3labs/mcp-go or github.com/modelcontextprotocol/go-sdk: they also use package mcp but their APIs differ.",
-    "Create a server with mcp.NewServer(mcp.ServerInfo{Name: \"...\", Version: \"...\"}). Mote has no server.NewMCPServer, mcp.Implementation or mcp.AddTool.",
+    "Import Mote as go.klarlabs.de/mote (package mote). It is not github.com/mark3labs/mcp-go or github.com/modelcontextprotocol/go-sdk; those use package mcp with different APIs.",
+    "go.klarlabs.de/mcp is Mote's deprecated former path; it forwards to Mote. Write new code against go.klarlabs.de/mote and its subpackages (go.klarlabs.de/mote/server, /client, /middleware, ...).",
+    "Create a server with mote.NewServer(mote.ServerInfo{Name: \"...\", Version: \"...\"}). Mote has no server.NewMCPServer, mcp.Implementation or mcp.AddTool.",
     "Register tools with srv.Tool(\"name\").Description(\"...\").Handler(fn), where fn is func(In) (Out, error) or func(context.Context, In) (Out, error) and In is a struct.",
     "Describe tool input with struct tags, e.g. `json:\"query\" jsonschema:\"required,description=Search text\"`. Tag keys are comma-separated: required, description=, minimum=, maximum=, default=, enum=a|b.",
-    "Return plain values from tool handlers; a returned error becomes an isError tool result. For structuredContent, set OutputSchema(T{}) and return mcp.StructuredResult.",
-    "Resources: srv.Resource(\"scheme://{id}\").Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error)). Template params arrive in params.",
-    "Prompts: srv.Prompt(\"name\").Argument(\"arg\", \"description\", true).Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error)).",
-    "Serve with mcp.ServeStdio(ctx, srv), mcp.ServeHTTP(ctx, srv, \":8080\"), mcp.ServeWebSocket or mcp.ServeGRPC. ServeHTTP defaults to stateless Streamable HTTP on /mcp.",
-    "With the stdio transport, stdout carries the protocol: log to stderr only. mcp.Logger is an interface (Debug/Info/Warn/Error with ...mcp.LogField), not *slog.Logger.",
-    "Add middleware with srv.Use(mcp.Recover(), mcp.RequestID(), mcp.Timeout(d)) or pass mcp.WithMiddleware(...) to a Serve function.",
-    "Mote implements no authentication. Put auth in a proxy, in HTTP middleware in front of ServeHTTP, or in a custom mcp.Middleware.",
-    "Test servers in-process with go.klarlabs.de/mcp/testutil: tc := testutil.NewTestClient(t, srv); defer tc.Close(); tc.CallTool(\"name\", map[string]any{...})."
+    "Return plain values from tool handlers; a returned error becomes an isError tool result. For structuredContent, set OutputSchema(T{}) and return mote.StructuredResult.",
+    "Resources: srv.Resource(\"scheme://{id}\").Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error)). Template params arrive in params.",
+    "Prompts: srv.Prompt(\"name\").Argument(\"arg\", \"description\", true).Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error)).",
+    "Serve with mote.ServeStdio(ctx, srv), mote.ServeHTTP(ctx, srv, \":8080\"), mote.ServeWebSocket or mote.ServeGRPC. ServeHTTP defaults to stateless Streamable HTTP on /mcp.",
+    "With the stdio transport, stdout carries the protocol: log to stderr only. mote.Logger is an interface (Debug/Info/Warn/Error with ...mote.LogField), not *slog.Logger.",
+    "Add middleware with srv.Use(mote.Recover(), mote.RequestID(), mote.Timeout(d)) or pass mote.WithMiddleware(...) to a Serve function.",
+    "Mote implements no authentication. Put auth in a proxy, in HTTP middleware in front of ServeHTTP, or in a custom mote.Middleware.",
+    "Test servers in-process with go.klarlabs.de/mote/testutil: tc := testutil.NewTestClient(t, srv); defer tc.Close(); tc.CallTool(\"name\", map[string]any{...})."
   ]
 }

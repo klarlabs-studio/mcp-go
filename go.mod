@@ -1,4 +1,4 @@
-module go.klarlabs.de/mcp
+module go.klarlabs.de/mote
 
 go 1.26.0
 

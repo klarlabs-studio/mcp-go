@@ -8,7 +8,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/transport"
 )
 
 type RedisStore struct {

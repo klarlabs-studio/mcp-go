@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestIcon_LegacyMarshal asserts that an Icon constructed the legacy

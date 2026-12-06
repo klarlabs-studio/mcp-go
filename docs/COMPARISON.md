@@ -1,20 +1,22 @@
 # Mote, mark3labs/mcp-go and the official Go SDK
 
-Three Go libraries implement the Model Context Protocol (MCP), and each one
-exposes a Go package named `mcp`. Their APIs are unrelated, so code written for
-one does not compile against another. This page describes how they differ,
+Three Go libraries implement the Model Context Protocol (MCP). mark3labs/mcp-go
+and the official SDK both expose a package named `mcp`, and Mote did too
+before v1.31.0 (as `go.klarlabs.de/mcp`). Their APIs are unrelated, so code
+written for one does not compile against another. This page describes how they differ,
 so you can tell which library a snippet belongs to and pick the one that fits
 your project.
 
 | | **Mote** (this repository) | **mark3labs/mcp-go** | **Official Go SDK** |
 |---|---|---|---|
-| Module | `go.klarlabs.de/mcp` | `github.com/mark3labs/mcp-go` | `github.com/modelcontextprotocol/go-sdk` |
-| Packages | `mcp`, plus `client`, `middleware`, `transport`, `testutil`, … | `mcp`, `server`, `client` | `mcp`, `jsonrpc`, `auth`, … |
+| Module | `go.klarlabs.de/mote` | `github.com/mark3labs/mcp-go` | `github.com/modelcontextprotocol/go-sdk` |
+| Packages | `mote`, plus `client`, `middleware`, `transport`, `testutil`, … | `mcp`, `server`, `client` | `mcp`, `jsonrpc`, `auth`, … |
 | Maintainer | Klarlabs | mark3labs and community | Model Context Protocol project |
 | Relationship | independent implementation; depends on neither of the others | independent | reference SDK for the spec |
 
-Mote was previously published as "Klarlabs mcp-go". The repository was
-`github.com/klarlabs-studio/mcp-go`, and the module path has not changed.
+Mote was previously published as "Klarlabs mcp-go" under
+`go.klarlabs.de/mcp`. That path still works: v1.31.0 of it is a deprecated
+forwarding module (see [ADR 0001](./adr/0001-module-path-mote.md)).
 
 The details of the other two libraries below come from their own READMEs
 (mark3labs/mcp-go v1.7, go-sdk v1.9). Check their documentation for current
@@ -33,7 +35,7 @@ type HelloInput struct {
     Name string `json:"name" jsonschema:"required,description=Who to greet"`
 }
 
-srv := mcp.NewServer(mcp.ServerInfo{Name: "example", Version: "0.1.0"})
+srv := mote.NewServer(mote.ServerInfo{Name: "example", Version: "0.1.0"})
 
 srv.Tool("hello").
     Description("Say hello").
@@ -67,9 +69,9 @@ signature `func(next HandlerFunc) HandlerFunc`:
 
 ```go
 srv.Use(
-    mcp.Recover(),
-    mcp.RequestID(),
-    mcp.Timeout(30*time.Second),
+    mote.Recover(),
+    mote.RequestID(),
+    mote.Timeout(30*time.Second),
 )
 ```
 
@@ -83,11 +85,11 @@ mark3labs/mcp-go offers tool-handler middleware
 One Mote server can be served over any of these transports:
 
 ```go
-mcp.ServeStdio(ctx, srv)                                   // stdio
-mcp.ServeHTTP(ctx, srv, ":8080")                           // Streamable HTTP, stateless 2026-07-28
-mcp.ServeHTTP(ctx, srv, ":8080", mcp.WithStreamableStateful()) // session-based 2025-03-26
-mcp.ServeWebSocket(ctx, srv, ":8081")                      // WebSocket
-mcp.ServeGRPC(ctx, srv, ":9090")                           // gRPC
+mote.ServeStdio(ctx, srv)                                   // stdio
+mote.ServeHTTP(ctx, srv, ":8080")                           // Streamable HTTP, stateless 2026-07-28
+mote.ServeHTTP(ctx, srv, ":8080", mote.WithStreamableStateful()) // session-based 2025-03-26
+mote.ServeWebSocket(ctx, srv, ":8081")                      // WebSocket
+mote.ServeGRPC(ctx, srv, ":9090")                           // gRPC
 ```
 
 ## Spec revisions

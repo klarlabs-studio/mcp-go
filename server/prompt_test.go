@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestServer_Prompt(t *testing.T) {

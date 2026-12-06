@@ -1,8 +1,10 @@
-// Package mcp is Mote: Model Context Protocol for Go, a framework for building
-// MCP servers and clients (import path go.klarlabs.de/mcp).
+// Package mote is Mote: Model Context Protocol for Go, a framework for building
+// MCP servers and clients (import path go.klarlabs.de/mote).
 //
 // Mote is an independent implementation, distinct from github.com/mark3labs/mcp-go
-// and github.com/modelcontextprotocol/go-sdk, which also name their package mcp.
+// and github.com/modelcontextprotocol/go-sdk, both of which name their package
+// mcp. Code written against go.klarlabs.de/mcp keeps compiling: that module is
+// now a deprecated forwarder to this one.
 // It provides typed handlers with automatic JSON Schema generation, Gin-style
 // middleware chains, pluggable transports (stdio, Streamable HTTP, WebSocket,
 // gRPC), and production-ready defaults.
@@ -28,7 +30,7 @@
 // etc. for specific MCP error codes.
 //
 // See examples/basic for a complete working example with tools, resources, and prompts.
-package mcp
+package mote
 
 import (
 	"cmp"
@@ -41,11 +43,11 @@ import (
 	"slices"
 	"time"
 
-	"go.klarlabs.de/mcp/middleware"
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
-	"go.klarlabs.de/mcp/transport"
-	grpctransport "go.klarlabs.de/mcp/transport/grpc"
+	"go.klarlabs.de/mote/middleware"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
+	"go.klarlabs.de/mote/transport"
+	grpctransport "go.klarlabs.de/mote/transport/grpc"
 )
 
 // JSON field names used in MCP protocol payloads. Extracted as constants
@@ -292,7 +294,7 @@ var (
 type ResourceTemplateInfo = server.ResourceTemplateInfo
 
 // Task-augmented request types (MCP 2025-11-25 / tasks extension). Declare a
-// tool's task support with .TaskSupport(mcp.TaskSupportOptional|Required).
+// tool's task support with .TaskSupport(mote.TaskSupportOptional|Required).
 // Legacy clients may send `task` on tools/call and poll tasks/get plus
 // tasks/result. On the modern path Required tools return an unsolicited handle
 // (the per-request `task` field is ignored) and clients poll tasks/get for the
@@ -332,8 +334,8 @@ var (
 //	    Page int    `uri:"page"`
 //	}
 //
-//	srv.Resource("users://{id}/page/{page}").Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-//	    p, err := mcp.ExtractParams[UserParams](params)
+//	srv.Resource("users://{id}/page/{page}").Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+//	    p, err := mote.ExtractParams[UserParams](params)
 //	    if err != nil {
 //	        return nil, err
 //	    }
@@ -349,7 +351,7 @@ func ExtractParams[T any](params map[string]string) (T, error) {
 // Example:
 //
 //	srv.Tool("process").Handler(func(ctx context.Context, input ProcessInput) (string, error) {
-//	    progress := mcp.ProgressFromContext(ctx)
+//	    progress := mote.ProgressFromContext(ctx)
 //	    total := 100.0
 //	    for i := 0; i < 100; i++ {
 //	        progress.Report(float64(i), &total)
@@ -391,7 +393,7 @@ const (
 
 // mcp-go does not provide authentication. By design, the library never handles
 // tokens, OAuth flows, or credentials. On the client side, inject auth via the
-// caller-supplied http.Client transport (see mcp.WithHTTPClient). On the server
+// caller-supplied http.Client transport (see mote.WithHTTPClient). On the server
 // side, terminate auth at the transport/proxy layer or in caller-provided
 // middleware; mcp-go ships none. To vary behavior by caller in a filter
 // predicate, attach your own value to the request context and read it back —

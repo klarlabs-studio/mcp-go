@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // captureSender records the last request and returns a canned response.

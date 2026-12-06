@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestRequestID(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // A streamable-HTTP server answers POSTs with text/event-stream and assigns a

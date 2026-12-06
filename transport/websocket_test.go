@@ -11,8 +11,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
 )
 
 func TestWebSocket(t *testing.T) {

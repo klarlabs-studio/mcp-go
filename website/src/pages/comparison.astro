@@ -2,13 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Comparison" description="How Mote (go.klarlabs.de/mcp) differs from mark3labs/mcp-go and the official MCP Go SDK.">
+<BaseLayout title="Comparison" description="How Mote (go.klarlabs.de/mote) differs from mark3labs/mcp-go and the official MCP Go SDK.">
   <article class="container docs">
     <h1>Mote, mark3labs/mcp-go and the official Go SDK</h1>
 
     <p class="intro">
-      Three Go libraries implement the Model Context Protocol, and each one exposes a package named
-      <code>mcp</code>. Their APIs are unrelated, so code written for one does not compile against another.
+      Three Go libraries implement the Model Context Protocol. mark3labs/mcp-go and the official SDK both
+      expose a package named <code>mcp</code>; Mote's package is <code>mote</code>. Their APIs are unrelated, so code written for one does not compile against another.
       This page shows how to tell them apart and when each fits.
     </p>
 
@@ -27,13 +27,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <tbody>
             <tr>
               <td>Import path</td>
-              <td><code>go.klarlabs.de/mcp</code></td>
+              <td><code>go.klarlabs.de/mote</code></td>
               <td><code>github.com/mark3labs/mcp-go/mcp</code>, <code>/server</code></td>
               <td><code>github.com/modelcontextprotocol/go-sdk/mcp</code></td>
             </tr>
             <tr>
               <td>Create a server</td>
-              <td><code>mcp.NewServer(mcp.ServerInfo{'{'}...{'}'})</code></td>
+              <td><code>mote.NewServer(mote.ServerInfo{'{'}...{'}'})</code></td>
               <td><code>server.NewMCPServer(name, version)</code></td>
               <td><code>mcp.NewServer(&amp;mcp.Implementation{'{'}...{'}'}, nil)</code></td>
             </tr>
@@ -45,7 +45,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </tr>
             <tr>
               <td>Serve over stdio</td>
-              <td><code>mcp.ServeStdio(ctx, srv)</code></td>
+              <td><code>mote.ServeStdio(ctx, srv)</code></td>
               <td><code>server.ServeStdio(s)</code></td>
               <td><code>server.Run(ctx, &amp;mcp.StdioTransport{'{'}{'}'})</code></td>
             </tr>
@@ -74,7 +74,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     Name string \`json:"name" jsonschema:"required,description=Who to greet"\`
 }
 
-srv := mcp.NewServer(mcp.ServerInfo{Name: "example", Version: "0.1.0"})
+srv := mote.NewServer(mote.ServerInfo{Name: "example", Version: "0.1.0"})
 
 srv.Tool("hello").
     Description("Say hello").
@@ -93,12 +93,12 @@ srv.Tool("hello").
     <section>
       <h2>Middleware and transports</h2>
       <p>One middleware chain wraps every request, and the same server runs on any of these transports:</p>
-      <pre><code>{`srv.Use(mcp.Recover(), mcp.RequestID(), mcp.Timeout(30*time.Second))
+      <pre><code>{`srv.Use(mote.Recover(), mote.RequestID(), mote.Timeout(30*time.Second))
 
-mcp.ServeStdio(ctx, srv)              // stdio
-mcp.ServeHTTP(ctx, srv, ":8080")      // Streamable HTTP (stateless 2026-07-28)
-mcp.ServeWebSocket(ctx, srv, ":8081") // WebSocket
-mcp.ServeGRPC(ctx, srv, ":9090")      // gRPC`}</code></pre>
+mote.ServeStdio(ctx, srv)              // stdio
+mote.ServeHTTP(ctx, srv, ":8080")      // Streamable HTTP (stateless 2026-07-28)
+mote.ServeWebSocket(ctx, srv, ":8081") // WebSocket
+mote.ServeGRPC(ctx, srv, ":9090")      // gRPC`}</code></pre>
     </section>
 
     <section>

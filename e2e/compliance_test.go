@@ -11,16 +11,16 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestMCPCompliance_Initialize tests the initialize handshake.
 func TestMCPCompliance_Initialize(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "compliance-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools:     true,
 			Resources: true,
 			Prompts:   true,
@@ -92,10 +92,10 @@ func TestMCPCompliance_Tools(t *testing.T) {
 		B int `json:"b"`
 	}
 
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "compliance-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools: true,
 		},
 	})
@@ -185,10 +185,10 @@ func TestMCPCompliance_Tools(t *testing.T) {
 
 // TestMCPCompliance_Resources tests resource operations.
 func TestMCPCompliance_Resources(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "compliance-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Resources: true,
 		},
 	})
@@ -197,16 +197,16 @@ func TestMCPCompliance_Resources(t *testing.T) {
 		Name("Info").
 		Description("Static info").
 		MimeType("text/plain").
-		Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-			return &mcp.ResourceContent{URI: uri, MimeType: "text/plain", Text: "info"}, nil
+		Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+			return &mote.ResourceContent{URI: uri, MimeType: "text/plain", Text: "info"}, nil
 		})
 
 	srv.Resource("file://{path}").
 		Name("File").
 		Description("Read a file").
 		MimeType("text/plain").
-		Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-			return &mcp.ResourceContent{
+		Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+			return &mote.ResourceContent{
 				URI:      uri,
 				MimeType: "text/plain",
 				Text:     "Content of " + params["path"],
@@ -285,10 +285,10 @@ func TestMCPCompliance_Resources(t *testing.T) {
 
 // TestMCPCompliance_Prompts tests prompt operations.
 func TestMCPCompliance_Prompts(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "compliance-test",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Prompts: true,
 		},
 	})
@@ -296,12 +296,12 @@ func TestMCPCompliance_Prompts(t *testing.T) {
 	srv.Prompt("greet").
 		Description("Generate a greeting").
 		Argument("name", "Name to greet", true).
-		Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
-			return &mcp.PromptResult{
-				Messages: []mcp.PromptMessage{
+		Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
+			return &mote.PromptResult{
+				Messages: []mote.PromptMessage{
 					{
 						Role: "user",
-						Content: mcp.TextContent{
+						Content: mote.TextContent{
 							Type: "text",
 							Text: "Hello, " + args["name"] + "!",
 						},
@@ -380,7 +380,7 @@ func TestMCPCompliance_Prompts(t *testing.T) {
 
 // TestMCPCompliance_Ping tests the ping operation.
 func TestMCPCompliance_Ping(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "compliance-test",
 		Version: "1.0.0",
 	})
@@ -405,7 +405,7 @@ func TestMCPCompliance_Ping(t *testing.T) {
 
 // TestMCPCompliance_Errors tests error handling.
 func TestMCPCompliance_Errors(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "compliance-test",
 		Version: "1.0.0",
 	})
@@ -450,7 +450,7 @@ func TestMCPCompliance_Errors(t *testing.T) {
 
 // TestMCPCompliance_JSONRPC tests JSON-RPC 2.0 compliance.
 func TestMCPCompliance_JSONRPC(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "compliance-test",
 		Version: "1.0.0",
 	})
@@ -493,7 +493,7 @@ func TestMCPCompliance_JSONRPC(t *testing.T) {
 }
 
 // executeRequest is a helper that executes a request and returns the response.
-func executeRequest(t *testing.T, srv *mcp.Server, req *protocol.Request) *protocol.Response {
+func executeRequest(t *testing.T, srv *mote.Server, req *protocol.Request) *protocol.Response {
 	t.Helper()
 
 	// Create request data and output buffer
@@ -523,7 +523,7 @@ func executeRequest(t *testing.T, srv *mcp.Server, req *protocol.Request) *proto
 
 // testHandler processes requests for testing.
 type testHandler struct {
-	srv    *mcp.Server
+	srv    *mote.Server
 	output io.Writer
 }
 
@@ -628,7 +628,7 @@ func (h *testHandler) handleToolsCall(ctx context.Context, req *protocol.Request
 	result, err := tool.Execute(ctx, params.Arguments)
 	if err != nil {
 		// SEP-1303: input problems are tool execution errors (isError result).
-		var inputErr *mcp.ToolInputError
+		var inputErr *mote.ToolInputError
 		if errors.As(err, &inputErr) {
 			return protocol.NewResponse(req.ID, map[string]any{
 				"content": []map[string]any{{"type": "text", "text": inputErr.Message}},

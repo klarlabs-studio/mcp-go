@@ -5,13 +5,13 @@ import (
 	"errors"
 	"testing"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/server"
-	"go.klarlabs.de/mcp/testutil"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/server"
+	"go.klarlabs.de/mote/testutil"
 )
 
 func TestTestClient_Tools(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "test-server",
 		Version: "1.0.0",
 	})
@@ -114,7 +114,7 @@ func TestTestClient_Tools(t *testing.T) {
 }
 
 func TestTestClient_Resources(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "test-server",
 		Version: "1.0.0",
 	})
@@ -164,7 +164,7 @@ func TestTestClient_Resources(t *testing.T) {
 }
 
 func TestTestClient_Prompts(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "test-server",
 		Version: "1.0.0",
 	})
@@ -327,7 +327,7 @@ func TestMockTransportRecorder(t *testing.T) {
 }
 
 func TestAssertToolExists(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "test-server",
 		Version: "1.0.0",
 	})
@@ -345,7 +345,7 @@ func TestAssertToolExists(t *testing.T) {
 }
 
 func TestAssertResourceExists(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "test-server",
 		Version: "1.0.0",
 	})
@@ -363,7 +363,7 @@ func TestAssertResourceExists(t *testing.T) {
 }
 
 func TestAssertPromptExists(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "test-server",
 		Version: "1.0.0",
 	})

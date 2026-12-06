@@ -4,7 +4,7 @@
 //
 // Each fenced ```go block (and each Go template literal in website/*.astro)
 // becomes its own package in a throwaway module that replaces
-// go.klarlabs.de/mcp with this checkout. All blocks compile in one
+// go.klarlabs.de/mote with this checkout. All blocks compile in one
 // `go build` run; //line directives make errors point at the doc line.
 //
 // Snippets may be fragments: statements are wrapped in a function body,
@@ -54,14 +54,14 @@ const skipMarker = "<!-- doccheck:skip -->"
 
 // knownImports maps a package qualifier used in snippets to its import path.
 var knownImports = map[string]string{
-	"mcp":        "go.klarlabs.de/mcp",
-	"middleware": "go.klarlabs.de/mcp/middleware",
-	"server":     "go.klarlabs.de/mcp/server",
-	"protocol":   "go.klarlabs.de/mcp/protocol",
-	"transport":  "go.klarlabs.de/mcp/transport",
-	"client":     "go.klarlabs.de/mcp/client",
-	"schema":     "go.klarlabs.de/mcp/schema",
-	"testutil":   "go.klarlabs.de/mcp/testutil",
+	"mote":       "go.klarlabs.de/mote",
+	"middleware": "go.klarlabs.de/mote/middleware",
+	"server":     "go.klarlabs.de/mote/server",
+	"protocol":   "go.klarlabs.de/mote/protocol",
+	"transport":  "go.klarlabs.de/mote/transport",
+	"client":     "go.klarlabs.de/mote/client",
+	"schema":     "go.klarlabs.de/mote/schema",
+	"testutil":   "go.klarlabs.de/mote/testutil",
 	"context":    "context",
 	"errors":     "errors",
 	"fmt":        "fmt",
@@ -85,9 +85,9 @@ var knownImports = map[string]string{
 // preamble declares identifiers that fragments conventionally assume. A
 // snippet that declares one of them at top level keeps its own.
 var preamble = []struct{ name, decl string }{
-	{"srv", `var srv = mcp.NewServer(mcp.ServerInfo{Name: "doc", Version: "0.0.0"})`},
+	{"srv", `var srv = mote.NewServer(mote.ServerInfo{Name: "doc", Version: "0.0.0"})`},
 	{"ctx", `var ctx = context.Background()`},
-	{"logger", `var logger mcp.Logger`},
+	{"logger", `var logger mote.Logger`},
 }
 
 type snippet struct {
@@ -147,7 +147,7 @@ func TestDocExamplesCompile(t *testing.T) {
 
 func writeModule(t *testing.T, root, work string) {
 	t.Helper()
-	mod := "module doccheck.invalid\n\ngo 1.25\n\nrequire go.klarlabs.de/mcp v1.0.0\n\nreplace go.klarlabs.de/mcp => " + root + "\n"
+	mod := "module doccheck.invalid\n\ngo 1.25\n\nrequire go.klarlabs.de/mote v1.31.0\n\nreplace go.klarlabs.de/mote => " + root + "\n"
 	if err := os.WriteFile(filepath.Join(work, "go.mod"), []byte(mod), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -271,7 +271,7 @@ func render(s snippet) string {
 
 	top, body := splitTopLevel(s.code)
 
-	paths := map[string]bool{knownImports["mcp"]: true, knownImports["context"]: true}
+	paths := map[string]bool{knownImports["mote"]: true, knownImports["context"]: true}
 	for _, m := range qualRe.FindAllStringSubmatch(s.code, -1) {
 		if p, ok := knownImports[m[1]]; ok {
 			paths[p] = true

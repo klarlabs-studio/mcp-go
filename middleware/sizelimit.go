@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // SizeLimitOption configures the size limit middleware.

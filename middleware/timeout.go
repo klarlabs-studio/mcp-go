@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // Timeout returns middleware that enforces a request deadline.

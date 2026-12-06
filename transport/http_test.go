@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestNewHTTP(t *testing.T) {

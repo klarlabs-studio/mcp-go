@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
 // SearchInput is the input for the search tool.
@@ -25,10 +25,10 @@ type SearchResult struct {
 
 func main() {
 	// Create server with all capabilities
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "example-server",
 		Version: "0.1.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools:     true,
 			Resources: true,
 			Prompts:   true,
@@ -82,7 +82,7 @@ func main() {
 	}()
 
 	// Run server
-	if err := mcp.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
+	if err := mote.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
@@ -115,26 +115,26 @@ func echoHandler(input EchoInput) (string, error) {
 	return input.Message, nil
 }
 
-func userResourceHandler(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
+func userResourceHandler(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
 	userID := params["id"]
 	content := fmt.Sprintf(`{"id": "%s", "name": "User %s", "email": "user%s@example.com"}`, userID, userID, userID)
 
-	return &mcp.ResourceContent{
+	return &mote.ResourceContent{
 		URI:      uri,
 		MimeType: "application/json",
 		Text:     content,
 	}, nil
 }
 
-func configResourceHandler(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-	return &mcp.ResourceContent{
+func configResourceHandler(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+	return &mote.ResourceContent{
 		URI:      uri,
 		MimeType: "application/json",
 		Text:     `{"theme": "dark", "language": "en", "notifications": true}`,
 	}, nil
 }
 
-func greetPromptHandler(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
+func greetPromptHandler(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
 	name := args["name"]
 	style := args["style"]
 	if style == "" {
@@ -148,11 +148,11 @@ func greetPromptHandler(ctx context.Context, args map[string]string) (*mcp.Promp
 		greeting = fmt.Sprintf("Hey %s! How's it going?", name)
 	}
 
-	return &mcp.PromptResult{
-		Messages: []mcp.PromptMessage{
+	return &mote.PromptResult{
+		Messages: []mote.PromptMessage{
 			{
 				Role: "user",
-				Content: mcp.TextContent{
+				Content: mote.TextContent{
 					Type: "text",
 					Text: greeting,
 				},
@@ -161,15 +161,15 @@ func greetPromptHandler(ctx context.Context, args map[string]string) (*mcp.Promp
 	}, nil
 }
 
-func summarizePromptHandler(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
+func summarizePromptHandler(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
 	topic := args["topic"]
 
-	return &mcp.PromptResult{
+	return &mote.PromptResult{
 		Description: "A prompt for summarizing content",
-		Messages: []mcp.PromptMessage{
+		Messages: []mote.PromptMessage{
 			{
 				Role: "user",
-				Content: mcp.TextContent{
+				Content: mote.TextContent{
 					Type: "text",
 					Text: fmt.Sprintf("Please provide a concise summary of the following topic: %s", topic),
 				},

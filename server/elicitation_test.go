@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestNewElicitor(t *testing.T) {

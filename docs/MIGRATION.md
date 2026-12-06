@@ -1,19 +1,92 @@
-# Migrating to Klarlabs mcp-go
+# Migrating to Mote
 
-This guide maps code written for **mark3labs/mcp-go** (`github.com/mark3labs/mcp-go`)
-or the **official MCP Go SDK** (`github.com/modelcontextprotocol/go-sdk`) onto
-**Klarlabs mcp-go** (`go.klarlabs.de/mcp`).
+This guide covers moving to **Mote** (`go.klarlabs.de/mote`, package `mote`) from:
 
-All three libraries expose a Go package named `mcp`, and their APIs are not
-compatible. Migrating means changing the import path *and* rewriting
-registration code; nothing is a drop-in replacement. The "Before" snippets
-below reflect the other projects' published READMEs (mark3labs/mcp-go v1.7,
-go-sdk v1.9) and are shown for orientation only. Check those projects' own
-documentation for their current APIs.
+- [**go.klarlabs.de/mcp**](#from-goklarlabsdemcp-to-goklarlabsdemote): Mote's
+  previous module path. Only the import path changes.
+- [**mark3labs/mcp-go**](#from-mark3labsmcp-go) (`github.com/mark3labs/mcp-go`)
+- [**The official MCP Go SDK**](#from-the-official-go-sdk) (`github.com/modelcontextprotocol/go-sdk`)
 
-- [From mark3labs/mcp-go](#from-mark3labsmcp-go)
-- [From the official Go SDK](#from-the-official-go-sdk)
-- [Things that work differently in Klarlabs mcp-go](#things-that-work-differently-in-klarlabs-mcp-go)
+Then see [Things that work differently in Mote](#things-that-work-differently-in-mote).
+
+---
+
+## From go.klarlabs.de/mcp to go.klarlabs.de/mote
+
+Up to v1.30.1, Mote was published as "Mote" under the module path
+`go.klarlabs.de/mcp`, with package name `mcp`. From v1.31.0 it lives at
+`go.klarlabs.de/mote`, with package name `mote`. The API is identical; see
+[ADR 0001](./adr/0001-module-path-mote.md) for the reasoning.
+
+### You do not have to migrate right away
+
+`go.klarlabs.de/mcp` v1.31.0 is a **deprecated forwarding module**. Every
+package (`mcp`, `mcp/server`, `mcp/client`, `mcp/middleware`, …) re-exports
+Mote through type aliases and thin wrappers, so existing code compiles
+unchanged:
+
+```bash
+go get go.klarlabs.de/mcp@v1.31.0   # same API, now backed by go.klarlabs.de/mote
+```
+
+`go.klarlabs.de/mcp`'s types are aliases of Mote's, so `mcp.Server` and
+`mote.Server` are the same type. You can migrate one package at a time and pass
+values between migrated and unmigrated code. The forwarding module gets no
+new features. New API appears in `go.klarlabs.de/mote` only.
+
+### Switching
+
+1. Rewrite the import paths:
+
+   ```bash
+   # every .go file in your module; subpackages included
+   grep -rl 'go.klarlabs.de/mcp' --include='*.go' . | xargs sed -i.bak \
+     -e 's#"go.klarlabs.de/mcp"#"go.klarlabs.de/mote"#' \
+     -e 's#"go.klarlabs.de/mcp/#"go.klarlabs.de/mote/#'
+   find . -name '*.go.bak' -delete
+   ```
+
+2. Rename the package qualifier `mcp.` to `mote.` for the root package. `gofmt`
+   can do this safely, because it rewrites only selector expressions:
+
+   ```bash
+   gofmt -w -r 'mcp.x -> mote.x' .
+   ```
+
+   If you imported the root package under an alias (`mcp "go.klarlabs.de/mcp"`),
+   you can keep the alias and skip this step. Subpackages (`server`,
+   `client`, `middleware`, `transport`, `protocol`, `schema`, `testutil`) keep
+   their names.
+
+3. Update the module requirements:
+
+   ```bash
+   go get go.klarlabs.de/mote@latest
+   go mod tidy   # drops go.klarlabs.de/mcp once nothing imports it
+   ```
+
+| Before | After |
+|---|---|
+| `import "go.klarlabs.de/mcp"` | `import "go.klarlabs.de/mote"` |
+| `import "go.klarlabs.de/mcp/middleware"` (and other subpackages) | `import "go.klarlabs.de/mote/middleware"` |
+| `mcp.NewServer(mcp.ServerInfo{...})` | `mote.NewServer(mote.ServerInfo{...})` |
+| `mcp.ServeStdio(ctx, srv)` | `mote.ServeStdio(ctx, srv)` |
+
+The protocol on the wire, the OpenTelemetry instrumentation scope
+(`go.klarlabs.de/mcp`) and the gRPC service (`mcp.v1`) are unchanged, so
+clients, dashboards and alerts keep working.
+
+---
+
+## From other libraries
+
+mark3labs/mcp-go and the official SDK both expose a Go package named `mcp`,
+and their APIs are not compatible with Mote's. Migrating from either means
+changing the import path *and* rewriting registration code; there is no
+drop-in replacement. The "Before" snippets below reflect the other projects'
+published READMEs (mark3labs/mcp-go v1.7, go-sdk v1.9) and are shown for
+orientation only. Check those projects' own documentation for their current
+APIs.
 
 ---
 
@@ -21,19 +94,19 @@ documentation for their current APIs.
 
 ### Concept mapping
 
-| mark3labs/mcp-go | Klarlabs mcp-go |
+| mark3labs/mcp-go | Mote |
 |---|---|
-| `import "github.com/mark3labs/mcp-go/mcp"` and `.../server` | `import "go.klarlabs.de/mcp"` |
-| `server.NewMCPServer("name", "1.0.0", opts...)` | `mcp.NewServer(mcp.ServerInfo{Name: "name", Version: "1.0.0"})` |
+| `import "github.com/mark3labs/mcp-go/mcp"` and `.../server` | `import "go.klarlabs.de/mote"` |
+| `server.NewMCPServer("name", "1.0.0", opts...)` | `mote.NewServer(mote.ServerInfo{Name: "name", Version: "1.0.0"})` |
 | `mcp.NewTool("name", mcp.WithDescription(...), mcp.WithString(...))` + `s.AddTool(tool, handler)` | `srv.Tool("name").Description(...).Handler(fn)`; the input schema comes from the handler's input struct |
 | `func(ctx, mcp.CallToolRequest) (*mcp.CallToolResult, error)` | `func(ctx context.Context, in In) (Out, error)` or `func(in In) (Out, error)` |
 | `request.RequireString("name")` | a field on the input struct, with `jsonschema:"required"` |
 | `mcp.NewToolResultText(s)` | return `s` (any JSON-serializable value works) |
 | `s.AddResource(mcp.NewResource(...), handler)` / `AddResourceTemplate` | `srv.Resource("scheme://{param}").Name(...).Handler(fn)`; templates and concrete URIs use the same call |
 | `s.AddPrompt(mcp.NewPrompt(...), handler)` | `srv.Prompt("name").Argument("arg", "description", required).Handler(fn)` |
-| `server.WithToolHandlerMiddleware(mw)` | `mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(mw...))`, or `srv.Use(mw...)` |
-| `server.ServeStdio(s)` | `mcp.ServeStdio(ctx, srv)` |
-| `server.NewStreamableHTTPServer(s).Start(":8080")` | `mcp.ServeHTTP(ctx, srv, ":8080")` |
+| `server.WithToolHandlerMiddleware(mw)` | `mote.ServeStdio(ctx, srv, mote.WithMiddleware(mw...))`, or `srv.Use(mw...)` |
+| `server.ServeStdio(s)` | `mote.ServeStdio(ctx, srv)` |
+| `server.NewStreamableHTTPServer(s).Start(":8080")` | `mote.ServeHTTP(ctx, srv, ":8080")` |
 
 ### Before and after
 
@@ -71,7 +144,7 @@ func main() {
 }
 ```
 
-**After (Klarlabs mcp-go):**
+**After (Mote):**
 ```go
 package main
 
@@ -80,7 +153,7 @@ import (
     "fmt"
     "log"
 
-    "go.klarlabs.de/mcp"
+    "go.klarlabs.de/mote"
 )
 
 type HelloInput struct {
@@ -88,7 +161,7 @@ type HelloInput struct {
 }
 
 func main() {
-    srv := mcp.NewServer(mcp.ServerInfo{Name: "Demo", Version: "1.0.0"})
+    srv := mote.NewServer(mote.ServerInfo{Name: "Demo", Version: "1.0.0"})
 
     srv.Tool("hello_world").
         Description("Say hello to someone").
@@ -96,7 +169,7 @@ func main() {
             return fmt.Sprintf("Hello, %s!", in.Name), nil
         })
 
-    if err := mcp.ServeStdio(context.Background(), srv); err != nil {
+    if err := mote.ServeStdio(context.Background(), srv); err != nil {
         log.Fatal(err)
     }
 }
@@ -112,18 +185,18 @@ the handler runs, so the handler needs no argument checks.
 srv.Resource("docs://{path}").
     Name("Docs").
     MimeType("text/markdown").
-    Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-        return &mcp.ResourceContent{URI: uri, MimeType: "text/markdown", Text: loadDoc(params["path"])}, nil
+    Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+        return &mote.ResourceContent{URI: uri, MimeType: "text/markdown", Text: loadDoc(params["path"])}, nil
     })
 
 srv.Prompt("summarize").
     Description("Summarize a document").
     Argument("topic", "What to summarize", true).
-    Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
-        return &mcp.PromptResult{
-            Messages: []mcp.PromptMessage{{
+    Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
+        return &mote.PromptResult{
+            Messages: []mote.PromptMessage{{
                 Role:    "user",
-                Content: mcp.TextContent{Type: "text", Text: "Summarize " + args["topic"]},
+                Content: mote.TextContent{Type: "text", Text: "Summarize " + args["topic"]},
             }},
         }, nil
     })
@@ -135,19 +208,19 @@ srv.Prompt("summarize").
 
 ### Concept mapping
 
-| Official Go SDK | Klarlabs mcp-go |
+| Official Go SDK | Mote |
 |---|---|
-| `import "github.com/modelcontextprotocol/go-sdk/mcp"` | `import "go.klarlabs.de/mcp"` |
-| `mcp.NewServer(&mcp.Implementation{Name: ..., Version: ...}, nil)` | `mcp.NewServer(mcp.ServerInfo{Name: ..., Version: ...})` |
+| `import "github.com/modelcontextprotocol/go-sdk/mcp"` | `import "go.klarlabs.de/mote"` |
+| `mcp.NewServer(&mcp.Implementation{Name: ..., Version: ...}, nil)` | `mote.NewServer(mote.ServerInfo{Name: ..., Version: ...})` |
 | `mcp.AddTool(server, &mcp.Tool{Name: ..., Description: ...}, handler)` | `srv.Tool(name).Description(...).Handler(fn)` |
 | `func(ctx, *mcp.CallToolRequest, In) (*mcp.CallToolResult, Out, error)` | `func(ctx context.Context, in In) (Out, error)` |
 | `jsonschema:"<description>"` tag on input fields | `jsonschema:"required,description=..."` (comma-separated keys; see below) |
-| `server.Run(ctx, &mcp.StdioTransport{})` | `mcp.ServeStdio(ctx, srv)` |
-| `mcp.NewClient(...)` + `client.Connect(ctx, transport, nil)` | `client.New(transport)` from `go.klarlabs.de/mcp/client` |
+| `server.Run(ctx, &mcp.StdioTransport{})` | `mote.ServeStdio(ctx, srv)` |
+| `mcp.NewClient(...)` + `client.Connect(ctx, transport, nil)` | `client.New(transport)` from `go.klarlabs.de/mote/client` |
 
 Both libraries infer the input schema from a Go struct. The struct tags are
 different, though: the official SDK reads the whole `jsonschema` tag as the
-description, while Klarlabs mcp-go parses comma-separated keys (`required`,
+description, while Mote parses comma-separated keys (`required`,
 `description=...`, `minimum=...`, `enum=a|b`). Rewrite these tags when you
 move a struct over.
 
@@ -186,7 +259,7 @@ func main() {
 }
 ```
 
-**After (Klarlabs mcp-go):**
+**After (Mote):**
 ```go
 package main
 
@@ -194,7 +267,7 @@ import (
     "context"
     "log"
 
-    "go.klarlabs.de/mcp"
+    "go.klarlabs.de/mote"
 )
 
 type Input struct {
@@ -210,14 +283,14 @@ func SayHi(ctx context.Context, input Input) (Output, error) {
 }
 
 func main() {
-    srv := mcp.NewServer(mcp.ServerInfo{Name: "greeter", Version: "v1.0.0"})
+    srv := mote.NewServer(mote.ServerInfo{Name: "greeter", Version: "v1.0.0"})
 
     srv.Tool("greet").
         Description("say hi").
         OutputSchema(Output{}). // optional: advertise outputSchema and return structuredContent
         Handler(SayHi)
 
-    if err := mcp.ServeStdio(context.Background(), srv); err != nil {
+    if err := mote.ServeStdio(context.Background(), srv); err != nil {
         log.Fatal(err)
     }
 }
@@ -225,7 +298,7 @@ func main() {
 
 ---
 
-## Things that work differently in Klarlabs mcp-go
+## Things that work differently in Mote
 
 **Handler shape.** `Handler` takes `any` and checks the function shape when
 it is registered: `func(In) (Out, error)` or
@@ -234,20 +307,20 @@ it is registered: `func(In) (Out, error)` or
 
 **Results.** Return plain values. A `string` becomes a text content block;
 other values are JSON-encoded into a text block. To control the content
-blocks yourself, return `mcp.StructuredResult` (or a `*mcp.StructuredResult`):
+blocks yourself, return `mote.StructuredResult` (or a `*mote.StructuredResult`):
 
 ```go
 srv.Tool("table").
     OutputSchema(TableOutput{}).
-    Handler(func(ctx context.Context, in TableInput) (mcp.StructuredResult, error) {
-        return mcp.StructuredResult{
-            Content:           []mcp.Content{mcp.NewTextContent("1 row")},
+    Handler(func(ctx context.Context, in TableInput) (mote.StructuredResult, error) {
+        return mote.StructuredResult{
+            Content:           []mote.Content{mote.NewTextContent("1 row")},
             StructuredContent: map[string]any{"rows": [][]string{{"a", "b"}}},
         }, nil
     })
 ```
 
-**Errors.** Return a Go error. Klarlabs mcp-go reports it to the client as a
+**Errors.** Return a Go error. Mote reports it to the client as a
 tool execution error (`isError: true`). You do not build error results by
 hand:
 
@@ -260,42 +333,42 @@ srv.Tool("fetch").Handler(func(ctx context.Context, in FetchInput) (string, erro
 })
 ```
 
-**Shutdown.** `mcp.ServeStdio` returns `nil` when stdin reaches EOF and returns
+**Shutdown.** `mote.ServeStdio` returns `nil` when stdin reaches EOF and returns
 the context's error when the context is cancelled:
 
 ```go
 ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 defer stop()
 
-if err := mcp.ServeStdio(ctx, srv); err != nil && !errors.Is(err, context.Canceled) {
+if err := mote.ServeStdio(ctx, srv); err != nil && !errors.Is(err, context.Canceled) {
     log.Fatal(err)
 }
 ```
 
 **Capabilities** are derived from what you register, so a server with tools
-advertises `tools`. Set `mcp.ServerInfo.Capabilities` only to force a
+advertises `tools`. Set `mote.ServerInfo.Capabilities` only to force a
 capability on, for example `Logging` or `ResourceSubscribe`.
 
 **Middleware** wraps every request, not only tool calls:
 
 ```go
 srv.Use(
-    mcp.Recover(),
-    mcp.RequestID(),
-    mcp.Timeout(30*time.Second),
-    mcp.Logging(logger), // logger implements mcp.Logger
+    mote.Recover(),
+    mote.RequestID(),
+    mote.Timeout(30*time.Second),
+    mote.Logging(logger), // logger implements mote.Logger
 )
 ```
 
-**Authentication** is out of scope. Klarlabs mcp-go never handles tokens or
+**Authentication** is out of scope. Mote never handles tokens or
 OAuth flows; terminate auth in a proxy, in HTTP middleware in front of
-`ServeHTTP`, or in your own `mcp.Middleware`.
+`ServeHTTP`, or in your own `mote.Middleware`.
 
 ---
 
 ## Getting help
 
-- [API reference](https://pkg.go.dev/go.klarlabs.de/mcp)
+- [API reference](https://pkg.go.dev/go.klarlabs.de/mote)
 - [Getting started](./GETTING_STARTED.md)
 - [Examples](../examples/)
 - [Issues](https://github.com/klarlabs-studio/mcp-go/issues)

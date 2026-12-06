@@ -16,8 +16,8 @@ import (
 //	    Name string `uri:"name"`
 //	}
 //
-//	srv.Resource("users://{id}/{name}").Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-//	    p, err := mcp.ExtractParams[UserParams](params)
+//	srv.Resource("users://{id}/{name}").Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+//	    p, err := mote.ExtractParams[UserParams](params)
 //	    if err != nil {
 //	        return nil, err
 //	    }

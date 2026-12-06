@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // captureNotifier records every NotifyClient call for assertions.

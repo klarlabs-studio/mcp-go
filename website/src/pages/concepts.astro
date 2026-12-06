@@ -66,7 +66,7 @@ srv.Resource("users://{id}").
     Name("User").
     Description("Get user by ID").
     MimeType("application/json").
-    Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
+    Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
         id := params["id"]  // extracted from URI template
 
         user, err := db.GetUser(ctx, id)
@@ -78,7 +78,7 @@ srv.Resource("users://{id}").
         if err != nil {
             return nil, err
         }
-        return &mcp.ResourceContent{
+        return &mote.ResourceContent{
             URI:      uri,
             MimeType: "application/json",
             Text:     string(data),
@@ -104,19 +104,19 @@ srv.Prompt("code-review").
     Description("Generate a code review prompt").
     Argument("language", "Programming language", true).
     Argument("focus", "Review focus: security, performance, or style", false).
-    Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
+    Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
         language := args["language"]
         focus := args["focus"]
         if focus == "" {
             focus = "general"
         }
 
-        return &mcp.PromptResult{
+        return &mote.PromptResult{
             Description: fmt.Sprintf("Code review for %s", language),
-            Messages: []mcp.PromptMessage{
+            Messages: []mote.PromptMessage{
                 {
                     Role: "user",
-                    Content: mcp.TextContent{
+                    Content: mote.TextContent{
                         Type: "text",
                         Text: fmt.Sprintf("Review this %s code with focus on %s.", language, focus),
                     },
@@ -145,9 +145,9 @@ srv.Prompt("code-review").
 
 srv.Tool("extract_table").
     OutputSchema(TableOutput{}).
-    Handler(func(ctx context.Context, in Input) (mcp.StructuredResult, error) {
-        return mcp.StructuredResult{
-            Content:           []mcp.Content{mcp.NewTextContent("Found 3 rows")},
+    Handler(func(ctx context.Context, in Input) (mote.StructuredResult, error) {
+        return mote.StructuredResult{
+            Content:           []mote.Content{mote.NewTextContent("Found 3 rows")},
             StructuredContent: map[string]any{"headers": []string{"name", "age"}, "rows": rows},
         }, nil
     })`}</code></pre>
@@ -180,9 +180,9 @@ srv.RemovePrompt("onboarding")`}</code></pre>
         encounters ambiguity, needs confirmation, or requires user selection.
       </p>
       <p><strong>Use elicitation for:</strong> Disambiguation, confirmation dialogs, multi-step workflows, user selection from options.</p>
-      <pre><code>{`elicitor := mcp.ElicitFromContext(ctx)
+      <pre><code>{`elicitor := mote.ElicitFromContext(ctx)
 if elicitor != nil {
-    result, err := elicitor.Elicit(ctx, &mcp.ElicitRequest{
+    result, err := elicitor.Elicit(ctx, &mote.ElicitRequest{
         Message: "Multiple fields match 'Name'. Which one?",
         RequestedSchema: map[string]any{
             "type": "object",
@@ -210,15 +210,15 @@ if elicitor != nil {
         Channel messages are notifications — fire-and-forget with no response expected.
       </p>
       <p><strong>Use channels for:</strong> DOM mutation alerts, network request completion, page navigation events, element appearance notifications.</p>
-      <pre><code>{`channel := mcp.ChannelFromContext(ctx)
+      <pre><code>{`channel := mote.ChannelFromContext(ctx)
 if channel != nil {
     // Simple text message
     channel.SendText("navigation", "SPA route changed to /dashboard")
 
     // Rich message with structured data
-    channel.Send(&mcp.ChannelMessage{
+    channel.Send(&mote.ChannelMessage{
         Channel:  "network",
-        Content:  mcp.NewTextContent("API response received"),
+        Content:  mote.NewTextContent("API response received"),
         Data:     map[string]any{"status": 200, "url": "/api/users"},
         Priority: "high",
     })
@@ -245,8 +245,8 @@ srv.Use(
 )
 
 // Or use the default production stack
-stack := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
-mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
+stack := mote.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
+mote.ServeStdio(ctx, srv, mote.WithMiddleware(stack...))`}</code></pre>
 
       <h3>Built-in middleware</h3>
       <ul>
@@ -264,7 +264,7 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
         <strong>Authentication is out of scope.</strong> Mote never handles
         tokens, OAuth flows, or credentials. On the client, inject auth via the
         supplied <code>http.Client</code> transport
-        (<code>mcp.WithHTTPClient</code>); on the server, terminate auth at the
+        (<code>mote.WithHTTPClient</code>); on the server, terminate auth at the
         transport/proxy layer or in your own middleware.
       </p>
     </section>
@@ -281,7 +281,7 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
         The standard transport for CLI tools and AI agents.
         Reads JSON-RPC from stdin, writes to stdout.
       </p>
-      <pre><code>{`mcp.ServeStdio(ctx, srv)`}</code></pre>
+      <pre><code>{`mote.ServeStdio(ctx, srv)`}</code></pre>
       <p><strong>Use stdio for:</strong> CLI tools, Claude Desktop, local development.</p>
 
       <h3>HTTP + SSE</h3>
@@ -289,9 +289,9 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
         Web-friendly transport with Server-Sent Events for streaming.
         Exposes REST-like endpoints.
       </p>
-      <pre><code>{`mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithReadTimeout(30*time.Second),
-    mcp.WithWriteTimeout(30*time.Second),
+      <pre><code>{`mote.ServeHTTP(ctx, srv, ":8080",
+    mote.WithReadTimeout(30*time.Second),
+    mote.WithWriteTimeout(30*time.Second),
 )`}</code></pre>
       <p>Endpoints:</p>
       <ul>
@@ -306,9 +306,9 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
         Full-duplex transport over a single TCP connection.
         Supports bidirectional streaming without polling.
       </p>
-      <pre><code>{`mcp.ServeWebSocket(ctx, srv, ":8081",
-    mcp.WithWebSocketReadTimeout(30*time.Second),
-    mcp.WithWebSocketWriteTimeout(30*time.Second),
+      <pre><code>{`mote.ServeWebSocket(ctx, srv, ":8081",
+    mote.WithWebSocketReadTimeout(30*time.Second),
+    mote.WithWebSocketWriteTimeout(30*time.Second),
 )`}</code></pre>
       <p><strong>Use WebSocket for:</strong> Real-time applications, bidirectional streaming, persistent connections.</p>
 
@@ -317,7 +317,7 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
         High-performance transport using Protocol Buffers and HTTP/2.
         Ideal for service-to-service communication with strong typing and streaming.
       </p>
-      <pre><code>{`mcp.ServeGRPC(ctx, srv, ":9090")`}</code></pre>
+      <pre><code>{`mote.ServeGRPC(ctx, srv, ":9090")`}</code></pre>
       <p><strong>Use gRPC for:</strong> Microservices, high-throughput pipelines, polyglot environments.</p>
 
       <h3>Same server, different transports</h3>
@@ -326,10 +326,10 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
         You can even run both simultaneously:
       </p>
       <pre><code>{`// Run HTTP in background
-go mcp.ServeHTTP(ctx, srv, ":8080")
+go mote.ServeHTTP(ctx, srv, ":8080")
 
 // Run stdio in foreground
-mcp.ServeStdio(ctx, srv)`}</code></pre>
+mote.ServeStdio(ctx, srv)`}</code></pre>
     </section>
   </article>
 </BaseLayout>

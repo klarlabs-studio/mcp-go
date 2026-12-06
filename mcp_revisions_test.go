@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // mustParams marshals v into json.RawMessage for a protocol.Request.

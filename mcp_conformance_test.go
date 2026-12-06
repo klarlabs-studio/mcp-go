@@ -1,11 +1,11 @@
-package mcp
+package mote
 
 import (
 	"context"
 	"encoding/json"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // This file is the per-revision MCP conformance harness. It drives a fully

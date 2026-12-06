@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/client"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/client"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // greetIn is a typed tool input used across the typed-client tests.

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // pipeTimeout guards every wait in these tests: a regression that deadlocks the

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/server"
 )
 
 func TestToolAnnotations(t *testing.T) {

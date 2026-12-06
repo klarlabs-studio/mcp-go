@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/server"
 )
 
 // Skill is one entry from skill://index.json (SEP-2640, experimental).

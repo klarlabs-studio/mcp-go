@@ -9,29 +9,29 @@ import (
 	"syscall"
 	"time"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
-// simpleLogger implements mcp.Logger for demonstration.
+// simpleLogger implements mote.Logger for demonstration.
 type simpleLogger struct{}
 
-func (l *simpleLogger) Info(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Info(msg string, fields ...mote.LogField) {
 	fmt.Printf("[INFO] %s %v\n", msg, formatFields(fields))
 }
 
-func (l *simpleLogger) Error(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Error(msg string, fields ...mote.LogField) {
 	fmt.Printf("[ERROR] %s %v\n", msg, formatFields(fields))
 }
 
-func (l *simpleLogger) Debug(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Debug(msg string, fields ...mote.LogField) {
 	fmt.Printf("[DEBUG] %s %v\n", msg, formatFields(fields))
 }
 
-func (l *simpleLogger) Warn(msg string, fields ...mcp.LogField) {
+func (l *simpleLogger) Warn(msg string, fields ...mote.LogField) {
 	fmt.Printf("[WARN] %s %v\n", msg, formatFields(fields))
 }
 
-func formatFields(fields []mcp.LogField) string {
+func formatFields(fields []mote.LogField) string {
 	if len(fields) == 0 {
 		return ""
 	}
@@ -64,10 +64,10 @@ func main() {
 	logger := &simpleLogger{}
 
 	// Create server
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "middleware-example",
 		Version: "0.1.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools: true,
 		},
 	})
@@ -116,12 +116,12 @@ func main() {
 	// - Request ID injection (for tracing)
 	// - Request timeout (prevents hung requests)
 	// - Logging (observability)
-	middleware := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
+	middleware := mote.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
 
 	fmt.Println("Starting MCP server with middleware...")
 	fmt.Println("Middleware stack: Recover -> RequestID -> Timeout -> Logging")
 
-	if err := mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(middleware...)); err != nil && err != context.Canceled {
+	if err := mote.ServeStdio(ctx, srv, mote.WithMiddleware(middleware...)); err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}

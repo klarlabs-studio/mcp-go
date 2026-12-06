@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func taskReq(t *testing.T, method string, params any) *protocol.Request {

@@ -1,7 +1,7 @@
 # Mote Examples
 
 Runnable examples for **Mote** (Model Context Protocol for Go, import path
-`go.klarlabs.de/mcp`). Every example is part of the main module and is built
+`go.klarlabs.de/mote`). Every example is part of the main module and is built
 by CI (`go build ./...`), so it always matches the current API.
 
 ## Examples
@@ -21,7 +21,7 @@ go run ./examples/basic
 ```
 
 ### [http](./http/)
-Streamable HTTP transport (`mcp.ServeHTTP`, a single `/mcp` endpoint) with
+Streamable HTTP transport (`mote.ServeHTTP`, a single `/mcp` endpoint) with
 `/.well-known/mcp` server discovery.
 
 ```bash
@@ -58,7 +58,7 @@ go run ./examples/session
 ```
 
 ### [grpc](./grpc/)
-The same server served over gRPC with `mcp.ServeGRPC`.
+The same server served over gRPC with `mote.ServeGRPC`.
 
 ```bash
 go run ./examples/grpc

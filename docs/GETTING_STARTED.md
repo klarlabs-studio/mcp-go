@@ -1,7 +1,7 @@
 # Getting Started with Mote
 
-**Mote: Model Context Protocol for Go.** Import path: `go.klarlabs.de/mcp`
-(package `mcp`).
+**Mote: Model Context Protocol for Go.** Import path: `go.klarlabs.de/mote`
+(package `mote`).
 
 Mote is a Go framework for building [Model Context Protocol (MCP)](https://modelcontextprotocol.io/)
 servers. You register tools, resources and prompts as typed Go functions;
@@ -9,9 +9,10 @@ Mote generates the JSON Schema, validates input, runs your middleware and
 serves the result over stdio, Streamable HTTP, WebSocket or gRPC.
 
 > Mote is not `github.com/mark3labs/mcp-go` and not the official
-> `github.com/modelcontextprotocol/go-sdk`. All three expose a package named
-> `mcp` with different APIs. The code on this page only works with
-> `go.klarlabs.de/mcp`.
+> `github.com/modelcontextprotocol/go-sdk`. Both use a package named `mcp`, with
+> APIs unrelated to Mote's. The code on this page only works with
+> `go.klarlabs.de/mote`. Mote was published as `go.klarlabs.de/mcp` up to
+> v1.30.1; see the [migration guide](./MIGRATION.md#from-goklarlabsdemcp-to-goklarlabsdemote).
 
 ---
 
@@ -26,7 +27,7 @@ serves the result over stdio, Streamable HTTP, WebSocket or gRPC.
 ## Installation
 
 ```bash
-go get go.klarlabs.de/mcp@latest
+go get go.klarlabs.de/mote@latest
 ```
 
 ---
@@ -42,7 +43,7 @@ import (
     "context"
     "log"
 
-    "go.klarlabs.de/mcp"
+    "go.klarlabs.de/mote"
 )
 
 // GreetInput defines the typed input for our tool.
@@ -54,7 +55,7 @@ type GreetInput struct {
 func main() {
     // Create a new MCP server with metadata.
     // This info is exposed to clients during the MCP handshake.
-    srv := mcp.NewServer(mcp.ServerInfo{
+    srv := mote.NewServer(mote.ServerInfo{
         Name:    "hello-server",
         Version: "0.1.0",
     })
@@ -70,7 +71,7 @@ func main() {
 
     // Start the server using stdio transport.
     // This is the standard transport for CLI tools and AI agents.
-    if err := mcp.ServeStdio(context.Background(), srv); err != nil {
+    if err := mote.ServeStdio(context.Background(), srv); err != nil {
         log.Fatal(err)
     }
 }
@@ -118,7 +119,7 @@ import (
     "log/slog"
     "time"
 
-    "go.klarlabs.de/mcp"
+    "go.klarlabs.de/mote"
 )
 
 type GreetInput struct {
@@ -126,7 +127,7 @@ type GreetInput struct {
 }
 
 func main() {
-    srv := mcp.NewServer(mcp.ServerInfo{
+    srv := mote.NewServer(mote.ServerInfo{
         Name:    "hello-server",
         Version: "0.1.0",
     })
@@ -137,7 +138,7 @@ func main() {
             return "Hello, " + input.Name + "!", nil
         })
 
-    // mcp.Logger is a four-method interface; *slog.Logger needs a small adapter.
+    // mote.Logger is a four-method interface; *slog.Logger needs a small adapter.
     logger := slogLogger{slog.Default()}
 
     // DefaultMiddlewareWithTimeout provides:
@@ -145,18 +146,18 @@ func main() {
     // - Request ID injection (for tracing)
     // - Timeout enforcement (prevents hung requests)
     // - Structured logging (observability)
-    stack := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
+    stack := mote.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
 
-    if err := mcp.ServeStdio(context.Background(), srv, mcp.WithMiddleware(stack...)); err != nil {
+    if err := mote.ServeStdio(context.Background(), srv, mote.WithMiddleware(stack...)); err != nil {
         log.Fatal(err)
     }
 }
 
-// slogLogger adapts *slog.Logger to mcp.Logger.
+// slogLogger adapts *slog.Logger to mote.Logger.
 // Log to stderr: on the stdio transport, stdout carries the protocol.
 type slogLogger struct{ l *slog.Logger }
 
-func attrs(fields []mcp.LogField) []any {
+func attrs(fields []mote.LogField) []any {
     out := make([]any, 0, len(fields)*2)
     for _, f := range fields {
         out = append(out, f.Key, f.Value)
@@ -164,10 +165,10 @@ func attrs(fields []mcp.LogField) []any {
     return out
 }
 
-func (s slogLogger) Debug(msg string, f ...mcp.LogField) { s.l.Debug(msg, attrs(f)...) }
-func (s slogLogger) Info(msg string, f ...mcp.LogField)  { s.l.Info(msg, attrs(f)...) }
-func (s slogLogger) Warn(msg string, f ...mcp.LogField)  { s.l.Warn(msg, attrs(f)...) }
-func (s slogLogger) Error(msg string, f ...mcp.LogField) { s.l.Error(msg, attrs(f)...) }
+func (s slogLogger) Debug(msg string, f ...mote.LogField) { s.l.Debug(msg, attrs(f)...) }
+func (s slogLogger) Info(msg string, f ...mote.LogField)  { s.l.Info(msg, attrs(f)...) }
+func (s slogLogger) Warn(msg string, f ...mote.LogField)  { s.l.Warn(msg, attrs(f)...) }
+func (s slogLogger) Error(msg string, f ...mote.LogField) { s.l.Error(msg, attrs(f)...) }
 ```
 
 ---
@@ -178,12 +179,12 @@ The same server can run over Streamable HTTP. Just change the transport:
 
 ```go
 // Instead of:
-// mcp.ServeStdio(ctx, srv)
+// mote.ServeStdio(ctx, srv)
 
 // Use:
-mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithReadTimeout(30*time.Second),
-    mcp.WithWriteTimeout(30*time.Second),
+mote.ServeHTTP(ctx, srv, ":8080",
+    mote.WithReadTimeout(30*time.Second),
+    mote.WithWriteTimeout(30*time.Second),
 )
 ```
 
@@ -194,8 +195,8 @@ This exposes:
   request's `Accept` header.
 - `GET /health` and `GET /healthz` — health checks
 
-Pass `mcp.WithStreamableStateful()` for session-based Streamable HTTP
-(2025-03-26, `Mcp-Session-Id`), or `mcp.WithLegacyHTTP()` for the retired
+Pass `mote.WithStreamableStateful()` for session-based Streamable HTTP
+(2025-03-26, `Mcp-Session-Id`), or `mote.WithLegacyHTTP()` for the retired
 HTTP+SSE split.
 
 The key point: **same server, different transport**. Your tools, resources, and prompts work identically regardless of how clients connect.

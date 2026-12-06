@@ -9,9 +9,9 @@ import (
 	"syscall"
 	"time"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/server"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/server"
+	"go.klarlabs.de/mote/transport"
 )
 
 // CalculateInput is the input for the calculate tool.
@@ -23,10 +23,10 @@ type CalculateInput struct {
 
 func main() {
 	// Create server with all capabilities
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "http-example",
 		Version: "0.1.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools:     true,
 			Resources: true,
 			Prompts:   true,
@@ -59,9 +59,9 @@ func main() {
 		Name("Server Status").
 		Description("Get server status information").
 		MimeType("application/json").
-		Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
+		Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
 			status := fmt.Sprintf(`{"status": "healthy", "uptime": "%s", "version": "0.1.0"}`, time.Now().Format(time.RFC3339))
-			return &mcp.ResourceContent{
+			return &mote.ResourceContent{
 				URI:      uri,
 				MimeType: "application/json",
 				Text:     status,
@@ -71,13 +71,13 @@ func main() {
 	// Register a help prompt
 	srv.Prompt("help").
 		Description("Get help with the calculator").
-		Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
-			return &mcp.PromptResult{
+		Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
+			return &mote.PromptResult{
 				Description: "Calculator help information",
-				Messages: []mcp.PromptMessage{
+				Messages: []mote.PromptMessage{
 					{
 						Role: "assistant",
-						Content: mcp.TextContent{
+						Content: mote.TextContent{
 							Type: "text",
 							Text: `I can help you with calculations!
 
@@ -130,10 +130,10 @@ Example: {"operation": "add", "a": 5, "b": 3} returns 8`,
 		SSE:            fmt.Sprintf("http://localhost%s/mcp/sse", addr),
 	}))
 
-	if err := mcp.ServeHTTP(ctx, srv, addr,
-		mcp.WithReadTimeout(30*time.Second),
-		mcp.WithWriteTimeout(30*time.Second),
-		mcp.WithDiscovery(discovery),
+	if err := mote.ServeHTTP(ctx, srv, addr,
+		mote.WithReadTimeout(30*time.Second),
+		mote.WithWriteTimeout(30*time.Second),
+		mote.WithDiscovery(discovery),
 	); err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
