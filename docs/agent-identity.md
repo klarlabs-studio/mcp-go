@@ -1,6 +1,6 @@
 # Agent identity and Enterprise-Managed Auth
 
-mcp-go **advertises** identity metadata so gateways and clients can locate the
+Mote **advertises** identity metadata so gateways and clients can locate the
 right authorization servers. It does **not** validate tokens, run OAuth/OIDC
 flows, or enforce DPoP. Token acquisition and enforcement stay at the gateway
 (or your own middleware), matching the library's long-standing auth stance.

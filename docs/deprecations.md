@@ -1,6 +1,6 @@
 # Deprecations
 
-mcp-go tracks the MCP specification. The 2026-07-28 stateless revision retires
+Mote tracks the MCP specification. The 2026-07-28 stateless revision retires
 three server-initiated features. They remain **fully functional for a 12-month
 window** so existing servers keep working — nothing is removed in v1. This page
 documents each deprecation and its migration.

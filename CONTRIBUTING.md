@@ -1,6 +1,6 @@
-# Contributing to mcp-go
+# Contributing to Mote
 
-Thank you for your interest in contributing to mcp-go! This document provides guidelines and information about contributing.
+Thank you for your interest in contributing to Mote! This document provides guidelines and information about contributing.
 
 ## How to Contribute
 

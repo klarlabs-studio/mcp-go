@@ -11,8 +11,8 @@ interface Props {
   description?: string;
 }
 
-const { title, subtitle, date, author = 'mcp-go team', description } = Astro.props;
-const fullTitle = `${title} | mcp-go`;
+const { title, subtitle, date, author = 'Mote team', description } = Astro.props;
+const fullTitle = `${title} | Mote`;
 const metaDescription = description || subtitle || title;
 
 function formatDate(dateStr: string) {

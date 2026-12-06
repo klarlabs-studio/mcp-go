@@ -1,8 +1,17 @@
-# Getting Started with mcp-go
+# Getting Started with Mote
 
-## What is mcp-go?
+**Mote: Model Context Protocol for Go.** Import path: `go.klarlabs.de/mcp`
+(package `mcp`).
 
-mcp-go is a Go framework for building [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) servers. It is not an MCP SDK—it is a higher-level framework that provides typed handlers, automatic JSON Schema generation, input validation, middleware, and multiple transports. Think of it as "Gin for MCP": just as Gin builds on top of `net/http` to provide structure and convenience, mcp-go builds on top of the MCP protocol to give you a production-ready application framework.
+Mote is a Go framework for building [Model Context Protocol (MCP)](https://modelcontextprotocol.io/)
+servers. You register tools, resources and prompts as typed Go functions;
+Mote generates the JSON Schema, validates input, runs your middleware and
+serves the result over stdio, Streamable HTTP, WebSocket or gRPC.
+
+> Mote is not `github.com/mark3labs/mcp-go` and not the official
+> `github.com/modelcontextprotocol/go-sdk`. All three expose a package named
+> `mcp` with different APIs. The code on this page only works with
+> `go.klarlabs.de/mcp`.
 
 ---
 
@@ -17,7 +26,7 @@ mcp-go is a Go framework for building [Model Context Protocol (MCP)](https://mod
 ## Installation
 
 ```bash
-go get go.klarlabs.de/mcp
+go get go.klarlabs.de/mcp@latest
 ```
 
 ---
@@ -86,12 +95,12 @@ To test it manually, you can pipe JSON-RPC requests to the server, but in practi
 
 ## What you get for free
 
-By defining a typed handler, mcp-go automatically provides:
+By defining a typed handler, Mote automatically provides:
 
 - **Typed input** — Your handler receives a strongly-typed Go struct, not `map[string]any`
 - **Automatic JSON Schema** — The schema is generated from your struct and exposed via MCP introspection
 - **Input validation** — Invalid input is rejected before your handler runs
-- **MCP-compliant errors** — Errors are formatted according to the MCP specification
+- **MCP-compliant errors** — A returned Go error becomes a tool execution error (`isError: true`)
 - **Context propagation** — Cancellation and deadlines work out of the box
 
 ---
@@ -106,6 +115,7 @@ package main
 import (
     "context"
     "log"
+    "log/slog"
     "time"
 
     "go.klarlabs.de/mcp"
@@ -127,35 +137,44 @@ func main() {
             return "Hello, " + input.Name + "!", nil
         })
 
-    // Create a logger (implement mcp.Logger interface)
-    logger := &myLogger{}
+    // mcp.Logger is a four-method interface; *slog.Logger needs a small adapter.
+    logger := slogLogger{slog.Default()}
 
     // DefaultMiddlewareWithTimeout provides:
     // - Panic recovery (prevents crashes)
     // - Request ID injection (for tracing)
     // - Timeout enforcement (prevents hung requests)
     // - Structured logging (observability)
-    middleware := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
+    stack := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
 
-    if err := mcp.ServeStdio(context.Background(), srv, mcp.WithMiddleware(middleware...)); err != nil {
+    if err := mcp.ServeStdio(context.Background(), srv, mcp.WithMiddleware(stack...)); err != nil {
         log.Fatal(err)
     }
 }
 
-// myLogger implements mcp.Logger
-type myLogger struct{}
+// slogLogger adapts *slog.Logger to mcp.Logger.
+// Log to stderr: on the stdio transport, stdout carries the protocol.
+type slogLogger struct{ l *slog.Logger }
 
-func (l *myLogger) Info(msg string, fields ...mcp.LogField)  { log.Println("[INFO]", msg) }
-func (l *myLogger) Error(msg string, fields ...mcp.LogField) { log.Println("[ERROR]", msg) }
-func (l *myLogger) Debug(msg string, fields ...mcp.LogField) { log.Println("[DEBUG]", msg) }
-func (l *myLogger) Warn(msg string, fields ...mcp.LogField)  { log.Println("[WARN]", msg) }
+func attrs(fields []mcp.LogField) []any {
+    out := make([]any, 0, len(fields)*2)
+    for _, f := range fields {
+        out = append(out, f.Key, f.Value)
+    }
+    return out
+}
+
+func (s slogLogger) Debug(msg string, f ...mcp.LogField) { s.l.Debug(msg, attrs(f)...) }
+func (s slogLogger) Info(msg string, f ...mcp.LogField)  { s.l.Info(msg, attrs(f)...) }
+func (s slogLogger) Warn(msg string, f ...mcp.LogField)  { s.l.Warn(msg, attrs(f)...) }
+func (s slogLogger) Error(msg string, f ...mcp.LogField) { s.l.Error(msg, attrs(f)...) }
 ```
 
 ---
 
 ## Running over HTTP
 
-The same server can run over HTTP with Server-Sent Events. Just change the transport:
+The same server can run over Streamable HTTP. Just change the transport:
 
 ```go
 // Instead of:
@@ -170,9 +189,14 @@ mcp.ServeHTTP(ctx, srv, ":8080",
 
 This exposes:
 
-- `POST /mcp` — JSON-RPC endpoint
-- `GET /sse` — Server-Sent Events for streaming
-- `GET /health` — Health check endpoint
+- `POST /mcp` — the Streamable HTTP endpoint. By default it is stateless
+  (MCP 2026-07-28); a reply is plain JSON or an SSE stream, depending on the
+  request's `Accept` header.
+- `GET /health` and `GET /healthz` — health checks
+
+Pass `mcp.WithStreamableStateful()` for session-based Streamable HTTP
+(2025-03-26, `Mcp-Session-Id`), or `mcp.WithLegacyHTTP()` for the retired
+HTTP+SSE split.
 
 The key point: **same server, different transport**. Your tools, resources, and prompts work identically regardless of how clients connect.
 
@@ -185,5 +209,5 @@ Now that you have a basic server running, explore more capabilities:
 - **[Tools](../examples/basic/)** — Define more tools with complex input types
 - **[Resources](../examples/resources/)** — Expose data via URI templates
 - **[Prompts](../examples/prompts/)** — Create parameterized prompt templates
-- **[Middleware](../examples/middleware/)** — Add auth, rate limiting, and custom middleware
-- **[Comparison Guide](./COMPARISON.md)** — Understand how mcp-go differs from other MCP libraries
+- **[Middleware](../examples/middleware/)** — Add rate limiting, timeouts, and custom middleware
+- **[Comparison Guide](./COMPARISON.md)** — How Mote differs from mark3labs/mcp-go and the official Go SDK

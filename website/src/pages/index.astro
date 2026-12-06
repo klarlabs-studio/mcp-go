@@ -2,13 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="mcp-go" description="A Go framework for building Model Context Protocol (MCP) servers. Like Gin, but for MCP.">
+<BaseLayout title="Mote: Model Context Protocol for Go" description="Mote is a Go framework for building Model Context Protocol (MCP) servers. Import path go.klarlabs.de/mcp.">
   <section class="hero">
     <div class="container">
-      <h1 class="hero-title">Gin for MCP servers in Go</h1>
+      <h1 class="hero-title">Mote: Model Context Protocol for Go</h1>
       <p class="hero-subtitle">
-        mcp-go is a framework for building Model Context Protocol servers.
-        It provides typed handlers, automatic schema generation, middleware, and production-ready defaults.
+        A Go framework for building MCP servers, with typed handlers, generated JSON Schema, middleware and
+        production-ready defaults. Import path: <code>go.klarlabs.de/mcp</code>.
       </p>
       <div class="hero-actions">
         <a href="/mcp-go/getting-started" class="btn btn-primary">Get Started</a>
@@ -53,10 +53,10 @@ func main() {
 
   <section class="section section-muted">
     <div class="container">
-      <h2>Why mcp-go?</h2>
+      <h2>Why Mote?</h2>
       <p class="section-intro">
         Building MCP servers directly on SDKs means solving the same problems repeatedly.
-        mcp-go solves them once—idiomatically and safely.
+        Mote solves them once—idiomatically and safely.
       </p>
       <div class="features">
         <div class="feature">
@@ -209,7 +209,7 @@ func main() {
       <div class="features">
         <div class="feature">
           <h3>Horizontal Scaling</h3>
-          <p>SessionStore interface for load-balanced deployments. Redis-backed persistence with TTL support.</p>
+          <p>Pluggable SessionStore for session-based HTTP behind a load balancer; the stateless 2026-07-28 default needs none.</p>
         </div>
         <div class="feature">
           <h3>Server Discovery</h3>
@@ -217,7 +217,7 @@ func main() {
         </div>
         <div class="feature">
           <h3>Tasks</h3>
-          <p>Async task execution with create, get, list, and cancel operations for long-running operations.</p>
+          <p>Any tool can run as an MCP task: clients poll <code>tasks/get</code>, fetch <code>tasks/result</code> and cancel with <code>tasks/cancel</code>.</p>
         </div>
         <div class="feature">
           <h3>Enterprise Middleware</h3>
@@ -228,20 +228,20 @@ func main() {
       <div class="apps-code-grid">
         <div class="apps-code-block">
           <div class="apps-code-label">SessionStore</div>
-          <pre><code>{`store := redis.NewSessionStore(client, 24*time.Hour)
+          <pre><code>{`store := transport.NewInMemoryStore() // or your shared store
 mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithSessionStore(store),
+    mcp.WithStreamableStateful(),
+    transport.WithSessionStore(store),
 )`}</code></pre>
         </div>
         <div class="apps-code-block">
           <div class="apps-code-label">Tasks</div>
-          <pre><code>{`srv.RegisterTask("build", "Run a build", 
-    func(ctx, input) (*TaskResult, error) {
-        return build(ctx, input)
-    })
-    
-task, _ := srv.Tasks().CreateTask(ctx, 
-    CreateTaskRequest{Name: "build"})`}</code></pre>
+          <pre><code>{`srv.Tool("build").
+    Description("Run a build").
+    TaskSupport(mcp.TaskSupportOptional).
+    Handler(func(ctx context.Context, in BuildInput) (BuildResult, error) {
+        return build(ctx, in) // polled via tasks/get, cancelled via tasks/cancel
+    })`}</code></pre>
         </div>
       </div>
     </div>
@@ -308,41 +308,41 @@ channel.SendText("nav", "Page changed to /dashboard")`}</code></pre>
 
   <section class="section section-muted">
     <div class="container">
-      <h2>How it fits into the MCP ecosystem</h2>
+      <h2>Which Go MCP library is this?</h2>
       <p class="section-intro">
-        mcp-go is a framework, not an SDK. It builds on the MCP specification to provide application structure.
+        Mote, mark3labs/mcp-go and the official Go SDK all expose a package named <code>mcp</code>, with unrelated
+        APIs. Check the import path.
       </p>
       <div class="ecosystem">
         <table>
           <thead>
             <tr>
               <th>Project</th>
-              <th>What it is</th>
-              <th>Analogy</th>
+              <th>Import path</th>
+              <th>Register a tool</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>MCP Go SDK</td>
-              <td>Low-level protocol implementation</td>
-              <td><code>net/http</code></td>
+              <td><strong>Mote</strong></td>
+              <td><code>go.klarlabs.de/mcp</code></td>
+              <td><code>srv.Tool("x").Handler(fn)</code></td>
             </tr>
             <tr>
               <td>mark3labs/mcp-go</td>
-              <td>Community SDK with helpers</td>
-              <td>HTTP client library</td>
+              <td><code>github.com/mark3labs/mcp-go</code></td>
+              <td><code>s.AddTool(mcp.NewTool("x"), h)</code></td>
             </tr>
             <tr>
-              <td><strong>mcp-go</strong></td>
-              <td>Full application framework</td>
-              <td><strong>Gin</strong></td>
+              <td>Official Go SDK</td>
+              <td><code>github.com/modelcontextprotocol/go-sdk</code></td>
+              <td><code>mcp.AddTool(server, &amp;mcp.Tool{'{'}...{'}'}, h)</code></td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="text-secondary mt-6">
-        We build on top of the MCP spec—not instead of it.
-        If you need raw protocol access, use an SDK. If you're building real services, use mcp-go.
+        Mote is an independent implementation and depends on neither of the others.
       </p>
     </div>
   </section>

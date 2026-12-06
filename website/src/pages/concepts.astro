@@ -8,7 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <p class="intro">
       MCP servers expose three types of capabilities: tools, resources, and prompts.
-      mcp-go provides a consistent API for all three, with typed handlers and automatic schema generation.
+      Mote provides a consistent API for all three, with typed handlers and automatic schema generation.
     </p>
 
     <section>
@@ -233,7 +233,7 @@ if channel != nil {
       <h2>Middleware</h2>
       <p>
         Middleware wraps request handlers to add cross-cutting concerns.
-        mcp-go uses a Gin-style middleware chain.
+        Mote uses a Gin-style middleware chain.
       </p>
       <p><strong>Use middleware for:</strong> Logging, authentication, rate limiting, timeouts, panic recovery.</p>
       <pre><code>{`// Apply middleware globally
@@ -261,7 +261,7 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
         <li><code>Tracing()</code> — Correlation and trace ID propagation</li>
       </ul>
       <p>
-        <strong>Authentication is out of scope.</strong> mcp-go never handles
+        <strong>Authentication is out of scope.</strong> Mote never handles
         tokens, OAuth flows, or credentials. On the client, inject auth via the
         supplied <code>http.Client</code> transport
         (<code>mcp.WithHTTPClient</code>); on the server, terminate auth at the
@@ -273,7 +273,7 @@ mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))`}</code></pre>
       <h2>Transports</h2>
       <p>
         Transports define how clients connect to your server.
-        mcp-go supports multiple transports with the same server instance.
+        Mote supports multiple transports with the same server instance.
       </p>
 
       <h3>stdio</h3>

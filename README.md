@@ -1,4 +1,12 @@
-# mcp-go
+# Mote: Model Context Protocol for Go
+
+**Import path: `go.klarlabs.de/mcp`** (package `mcp`)
+
+Mote is an independent Go framework for MCP servers and clients. It is not
+mark3labs/mcp-go or the official modelcontextprotocol/go-sdk; those also use
+a package named `mcp`, with different APIs. In Mote you register tools as
+typed Go functions through a builder (`srv.Tool("x").Handler(fn)`), and one
+middleware chain wraps every request.
 
 [![Go Reference](https://pkg.go.dev/badge/go.klarlabs.de/mcp.svg)](https://pkg.go.dev/go.klarlabs.de/mcp)
 [![Go Report Card](https://goreportcard.com/badge/go.klarlabs.de/mcp)](https://goreportcard.com/report/go.klarlabs.de/mcp)
@@ -6,27 +14,35 @@
 ![Coverage](https://raw.githubusercontent.com/klarlabs-studio/mcp-go/badges/.badges/main/coverage.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**A Go framework for building Model Context Protocol (MCP) servers — like Gin, but for MCP.**
+| | |
+|---|---|
+| Module / import path | `go.klarlabs.de/mcp` |
+| Repository | [github.com/klarlabs-studio/mcp-go](https://github.com/klarlabs-studio/mcp-go) |
+| Current release | v1.30.1 |
+| Go | 1.25 or later |
+| MCP revisions | 2024-11-05 through 2026-07-28, negotiated per request |
+| Transports | stdio, Streamable HTTP, WebSocket, gRPC |
 
-mcp-go is an opinionated, production-ready framework for building MCP servers in Go with typed handlers, automatic schema generation, middleware, and multiple transports.
+```bash
+go get go.klarlabs.de/mcp@latest
+```
 
-> If the MCP SDK gives you protocol correctness,
-> and mark3labs/mcp-go gives you SDK convenience,
-> **mcp-go gives you application structure and production defaults.**
+Mote was published as "Klarlabs mcp-go" up to v1.30.1. Only the name
+changed: the module path, the package name and the API are the same.
 
 ---
 
-## Why mcp-go?
+## Why Mote?
 
 Building an MCP server directly on top of SDKs means repeatedly solving the same problems:
 
 - input decoding & validation
 - schema generation
 - error handling
-- middleware (auth, timeouts, logging)
+- middleware (timeouts, logging, limits)
 - transport wiring (stdio vs HTTP)
 
-**mcp-go solves these once — idiomatically, safely, and with great DX.**
+**Mote solves these once — idiomatically, safely, and with great DX.**
 
 ---
 
@@ -114,7 +130,7 @@ srv.Use(
 
 **Use cases:**
 
-- caller-supplied authz (mcp-go ships no auth — terminate it in your own middleware/transport)
+- caller-supplied authz (Mote ships no auth — terminate it in your own middleware/transport)
 - rate limiting
 - tracing
 - metrics
@@ -207,7 +223,7 @@ export default defineConfig({
 
 #### Working example
 
-[**Roady**](https://github.com/felixgeelhaar/roady) ships 14 MCP Apps (D3.js charts, task boards, interactive dashboards) built with mcp-go. See [`app/`](https://github.com/felixgeelhaar/roady/tree/main/app) for the Vue + Vite + singlefile setup and [`internal/infrastructure/mcp/`](https://github.com/felixgeelhaar/roady/tree/main/internal/infrastructure/mcp) for the Go resource registration.
+[**Roady**](https://github.com/felixgeelhaar/roady) ships 14 MCP Apps (D3.js charts, task boards, interactive dashboards) built with Mote. See [`app/`](https://github.com/felixgeelhaar/roady/tree/main/app) for the Vue + Vite + singlefile setup and [`internal/infrastructure/mcp/`](https://github.com/felixgeelhaar/roady/tree/main/internal/infrastructure/mcp) for the Go resource registration.
 
 ---
 
@@ -222,30 +238,47 @@ You can opt out — but safety is the default.
 
 ---
 
-## How this fits into the MCP ecosystem
+## How is Mote different from other Go MCP libraries?
 
-| Project | What it is |
-|---------|------------|
-| MCP Go SDK | Low-level protocol implementation |
-| mark3labs/mcp-go | Community SDK / helpers |
-| **mcp-go** | Full Go framework for MCP servers |
+Three Go libraries for MCP share the package name `mcp`. Code written for one
+does not compile against another, so check the import path first:
 
-**Think:**
+| | Mote (this repo) | mark3labs/mcp-go | Official Go SDK |
+|---|---|---|---|
+| Import path | `go.klarlabs.de/mcp` | `github.com/mark3labs/mcp-go/mcp`, `.../server` | `github.com/modelcontextprotocol/go-sdk/mcp` |
+| Create a server | `mcp.NewServer(mcp.ServerInfo{Name: ..., Version: ...})` | `server.NewMCPServer(name, version, ...)` | `mcp.NewServer(&mcp.Implementation{...}, opts)` |
+| Register a tool | `srv.Tool("name").Description(...).Handler(fn)` | `s.AddTool(mcp.NewTool(...), handler)` | `mcp.AddTool(server, &mcp.Tool{...}, handler)` |
+| Serve over stdio | `mcp.ServeStdio(ctx, srv)` | `server.ServeStdio(s)` | `server.Run(ctx, &mcp.StdioTransport{})` |
 
-- MCP SDK → `net/http`
-- mcp-go → **Gin**
+What Mote is built around:
 
-We build on top of the MCP spec — not instead of it.
+- **Builder registration with plain Go handlers.** `Handler` accepts
+  `func(In) (Out, error)` or `func(context.Context, In) (Out, error)`. The input
+  schema is generated from `In`, arguments are validated before the handler
+  runs, and `Out` is serialized to MCP content for you.
+- **Middleware** with the signature `func(next HandlerFunc) HandlerFunc`, plus
+  built-ins (recover, request ID, timeout, logging, rate and size limits,
+  OpenTelemetry, audit).
+- **One server, several transports:** stdio, Streamable HTTP (stateless
+  2026-07-28 by default, session-based 2025-03-26 opt-in), WebSocket and gRPC.
+- **Spec revisions negotiated per request**, from 2024-11-05 through the
+  stateless 2026-07-28 revision (`server/discover`, `subscriptions/listen`,
+  input-required retries), on the v1 module path.
+- **A client SDK** (`go.klarlabs.de/mcp/client`) and **test helpers**
+  (`go.klarlabs.de/mcp/testutil`) in the same module.
+
+Moving code over from mark3labs/mcp-go or the official SDK? See the
+[migration guide](./docs/MIGRATION.md).
 
 ---
 
-## When should you use mcp-go?
+## When should you use Mote?
 
-**Use mcp-go if you:**
+**Use Mote if you:**
 
 - are building real MCP services, not just experiments
 - want typed APIs and validation
-- need auth, limits, observability
+- need rate and size limits, timeouts and observability
 - deploy MCP servers in production
 
 If you want raw protocol access only, an SDK may be a better fit.
@@ -277,7 +310,7 @@ Requires Go 1.25 or later.
 - [API Reference](https://pkg.go.dev/go.klarlabs.de/mcp)
 - [Getting Started](./docs/GETTING_STARTED.md)
 - [Migration from mark3labs/mcp-go](./docs/MIGRATION.md)
-- [Comparison: MCP SDK vs mark3labs vs mcp-go](./docs/COMPARISON.md)
+- [Comparison: Mote vs mark3labs/mcp-go vs the official Go SDK](./docs/COMPARISON.md)
 - [Examples](./examples/)
 - [MCP Specification](https://spec.modelcontextprotocol.io/)
 
@@ -462,10 +495,33 @@ The `_meta` field is included in both `tools/list` and `tools/call` JSON-RPC res
 Add cross-cutting concerns with middleware:
 
 ```go
-// Use default production middleware stack
-middleware := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
+// Use default production middleware stack.
+// logger is any mcp.Logger (see below).
+stack := mcp.DefaultMiddlewareWithTimeout(logger, 30*time.Second)
 
-mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(middleware...))
+mcp.ServeStdio(ctx, srv, mcp.WithMiddleware(stack...))
+```
+
+`mcp.Logger` is a small interface, not `*slog.Logger`. Adapt your logger with
+four methods:
+
+```go
+type slogAdapter struct{ l *slog.Logger }
+
+func (a slogAdapter) attrs(fields []mcp.LogField) []any {
+    out := make([]any, 0, len(fields)*2)
+    for _, f := range fields {
+        out = append(out, f.Key, f.Value)
+    }
+    return out
+}
+
+func (a slogAdapter) Debug(msg string, f ...mcp.LogField) { a.l.Debug(msg, a.attrs(f)...) }
+func (a slogAdapter) Info(msg string, f ...mcp.LogField)  { a.l.Info(msg, a.attrs(f)...) }
+func (a slogAdapter) Warn(msg string, f ...mcp.LogField)  { a.l.Warn(msg, a.attrs(f)...) }
+func (a slogAdapter) Error(msg string, f ...mcp.LogField) { a.l.Error(msg, a.attrs(f)...) }
+
+var logger mcp.Logger = slogAdapter{slog.Default()}
 ```
 
 Built-in middleware:
@@ -480,7 +536,7 @@ Built-in middleware:
 - `Audit()` - Request/response audit logging
 - `Tracing()` - Correlation and trace ID propagation
 
-> **Authentication is out of scope.** mcp-go never handles tokens, OAuth
+> **Authentication is out of scope.** Mote never handles tokens, OAuth
 > flows, or credentials. On the client, inject auth via the supplied
 > `http.Client` transport (`mcp.WithHTTPClient`). On the server, terminate auth
 > at the transport/proxy layer or in your own middleware.
@@ -489,21 +545,22 @@ Built-in middleware:
 
 #### Horizontal Scaling with SessionStore
 
-Persist sessions across server restarts for load-balanced deployments:
+Session-based HTTP (`WithStreamableStateful`) keeps session state in a
+`transport.SessionStore`. The default is an in-memory store; plug in a shared
+store for load-balanced deployments (a Redis implementation lives in
+[`examples/stores`](./examples/stores)):
 
 ```go
-// Redis-backed session store
-store := redis.NewSessionStore(redisClient, 24*time.Hour)
+// Bounded in-memory store (the default), here with a custom cap
+store := transport.NewInMemoryStore(transport.WithMaxSessions(50_000))
 
 mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithSessionStore(store),
-)
-
-// In-memory store for single-instance deployments
-mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithSessionStore(mcp.NewInMemorySessionStore()),
+    mcp.WithStreamableStateful(),
+    transport.WithSessionStore(store),
 )
 ```
+
+The stateless 2026-07-28 default needs no session store at all.
 
 #### Server Discovery
 
@@ -539,23 +596,17 @@ See `docs/agent-identity.md` for the advertise-only EMA / DPoP stance.
 
 #### Tasks for Long-Running Operations
 
-Register async tasks that can be created, monitored, and canceled:
+Any tool can run as an MCP task. Declare task support on the tool; a client
+that sends a task-augmented `tools/call` gets a task handle back immediately
+and polls `tasks/get` / `tasks/result` (or cancels with `tasks/cancel`):
 
 ```go
-srv.RegisterTask("long-task", "A long running task", func(ctx context.Context, input map[string]any) (*mcp.TaskResult, error) {
-    // Task runs asynchronously
-    return &mcp.TaskResult{Data: "completed"}, nil
-})
-
-// Create a task
-task, _ := srv.Tasks().CreateTask(ctx, mcp.CreateTaskRequest{
-    Name:   "long-task",
-    Params: map[string]any{"key": "value"},
-})
-
-// List and cancel tasks
-tasks, _ := srv.Tasks().ListTasks(10, "")
-srv.Tasks().CancelTask(task.ID)
+srv.Tool("export-report").
+    Description("Build a large report").
+    TaskSupport(mcp.TaskSupportOptional). // or TaskSupportRequired
+    Handler(func(ctx context.Context, in ReportInput) (Report, error) {
+        return buildReport(ctx, in) // ctx is cancelled by tasks/cancel
+    })
 ```
 
 ### Tool Annotations
@@ -585,11 +636,17 @@ Provide autocomplete suggestions for prompt arguments and resource URIs:
 
 ```go
 srv.PromptCompletion("code-review").
-    Argument("language", func(ctx context.Context, value string) (*mcp.CompletionResult, error) {
+    Handler(func(ctx context.Context, ref mcp.CompletionRef, arg mcp.CompletionArgument) (*mcp.CompletionResult, error) {
+        if arg.Name != "language" {
+            return &mcp.CompletionResult{}, nil
+        }
         return &mcp.CompletionResult{
             Values: []string{"go", "python", "typescript"},
         }, nil
     })
+
+// Resource templates work the same way:
+srv.ResourceCompletion("file://{path}").Handler(completePath)
 ```
 
 ### Bidirectional Communication
@@ -606,18 +663,20 @@ return `ErrNoRequestSender` for now.
 ```go
 // Request LLM completion from client (sampling)
 session := mcp.SessionFromContext(ctx)
-result, _ := session.CreateMessage(ctx, mcp.CreateMessageRequest{
-    Messages: []mcp.SamplingMessage{{Role: mcp.User, Content: mcp.Content{Type: "text", Text: "Summarize this"}}},
+result, _ := session.CreateMessage(ctx, &mcp.CreateMessageRequest{
+    Messages:  []mcp.SamplingMessage{{Role: mcp.RoleUser, Content: mcp.Content{Type: "text", Text: "Summarize this"}}},
+    MaxTokens: 512,
 })
 
 // Query client workspace roots
 roots, _ := session.ListRoots(ctx)
 
-// Send log messages to client
-session.LogMessage(ctx, mcp.LoggingMessage{Level: mcp.Info, Data: "Processing complete"})
+// Send log messages to client (notifications/message)
+session.Info("my-server", "Processing complete")
+session.Log(mcp.LogLevelWarning, "my-server", map[string]any{"retry": 3})
 
 // Notify clients of resource changes
-session.NotifyResourceUpdated(ctx, "config://app")
+session.NotifyResourceUpdated("config://app")
 
 // Elicitation — ask the user for structured input mid-task
 elicitor := mcp.ElicitFromContext(ctx)
@@ -652,7 +711,7 @@ if channel != nil {
 
 ### HTTP Transport
 
-Serve over HTTP with Server-Sent Events:
+Serve over Streamable HTTP (one `/mcp` endpoint; stateless 2026-07-28 by default):
 
 ```go
 mcp.ServeHTTP(ctx, srv, ":8080",
@@ -754,8 +813,11 @@ Supported tags:
 - `description=...` - Field description
 - `default=...` - Default value
 - `minimum=N` / `maximum=N` - Numeric bounds
-- `minLength=N` / `maxLength=N` - String length bounds
 - `enum=a|b|c` - Allowed values
+- `header=Name` - Mirror the argument into an `Mcp-Param-Name` HTTP routing header (2026-07-28)
+
+Tag keys are comma-separated, so a description may not contain a comma
+followed by one of these keys. Fields without `required` are optional.
 
 ---
 
@@ -765,7 +827,7 @@ Supported tags:
 - **Safe defaults > flexibility**
 - **Frameworks create ecosystems**
 
-mcp-go aims to be the default Go framework for MCP — boring, predictable, and a joy to use.
+Mote aims to be the default Go framework for MCP — boring, predictable, and a joy to use.
 
 ---
 

@@ -1,8 +1,11 @@
-// Package mcp provides a framework for building MCP (Model Context Protocol) servers.
+// Package mcp is Mote: Model Context Protocol for Go, a framework for building
+// MCP servers and clients (import path go.klarlabs.de/mcp).
 //
-// mcp-go aims to be the "Gin framework" for MCP servers, providing typed handlers
-// with automatic JSON Schema generation, Gin-style middleware chains, pluggable
-// transports (stdio, HTTP+SSE, WebSocket), and production-ready defaults.
+// Mote is an independent implementation, distinct from github.com/mark3labs/mcp-go
+// and github.com/modelcontextprotocol/go-sdk, which also name their package mcp.
+// It provides typed handlers with automatic JSON Schema generation, Gin-style
+// middleware chains, pluggable transports (stdio, Streamable HTTP, WebSocket,
+// gRPC), and production-ready defaults.
 //
 // # Handler Signatures
 //
