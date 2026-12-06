@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sync"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // ResourceNotifier delivers a server-initiated notification to one connected

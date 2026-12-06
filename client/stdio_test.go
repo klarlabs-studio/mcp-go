@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/client"
+	"go.klarlabs.de/mote/client"
 )
 
 func TestStdioTransport(t *testing.T) {

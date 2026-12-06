@@ -43,4 +43,4 @@ We consider security research conducted in accordance with this policy to be:
 - Authorized concerning any applicable anti-hacking laws
 - Exempt from restrictions in our Terms of Service that would interfere with conducting security research
 
-Thank you for helping keep mcp-go and its users safe!
+Thank you for helping keep Mote and its users safe!

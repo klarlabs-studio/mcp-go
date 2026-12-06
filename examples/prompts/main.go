@@ -9,15 +9,15 @@ import (
 	"strings"
 	"syscall"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
 func main() {
 	// Create server with prompts capability
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "prompts-example",
 		Version: "0.1.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Prompts: true,
 		},
 	})
@@ -27,7 +27,7 @@ func main() {
 		Description("Generate a personalized greeting").
 		Argument("name", "Name of the person to greet", true).
 		Argument("style", "Greeting style: formal or casual", false).
-		Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
+		Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
 			name := args["name"]
 			style := args["style"]
 			if style == "" {
@@ -41,12 +41,12 @@ func main() {
 				greeting = fmt.Sprintf("Hey %s! How's it going?", name)
 			}
 
-			return &mcp.PromptResult{
+			return &mote.PromptResult{
 				Description: fmt.Sprintf("A %s greeting for %s", style, name),
-				Messages: []mcp.PromptMessage{
+				Messages: []mote.PromptMessage{
 					{
 						Role:    "user",
-						Content: mcp.TextContent{Type: "text", Text: greeting},
+						Content: mote.TextContent{Type: "text", Text: greeting},
 					},
 				},
 			}, nil
@@ -57,7 +57,7 @@ func main() {
 		Description("Generate a code review prompt").
 		Argument("language", "Programming language", true).
 		Argument("focus", "Review focus: security, performance, or style", false).
-		Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
+		Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
 			language := args["language"]
 			focus := args["focus"]
 			if focus == "" {
@@ -73,12 +73,12 @@ Provide feedback on:
 
 Here is the code to review:`, language, focus)
 
-			return &mcp.PromptResult{
+			return &mote.PromptResult{
 				Description: fmt.Sprintf("Code review prompt for %s (%s focus)", language, focus),
-				Messages: []mcp.PromptMessage{
+				Messages: []mote.PromptMessage{
 					{
 						Role:    "user",
-						Content: mcp.TextContent{Type: "text", Text: prompt},
+						Content: mote.TextContent{Type: "text", Text: prompt},
 					},
 				},
 			}, nil
@@ -89,7 +89,7 @@ Here is the code to review:`, language, focus)
 		Description("Generate a teaching prompt for explaining concepts").
 		Argument("concept", "The concept to explain", true).
 		Argument("level", "Difficulty level: beginner, intermediate, or advanced", false).
-		Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
+		Handler(func(ctx context.Context, args map[string]string) (*mote.PromptResult, error) {
 			concept := args["concept"]
 			level := args["level"]
 			if level == "" {
@@ -102,19 +102,19 @@ Here is the code to review:`, language, focus)
 				"advanced":     "an experienced practitioner looking for nuanced insights",
 			}
 
-			return &mcp.PromptResult{
+			return &mote.PromptResult{
 				Description: fmt.Sprintf("Explanation of %s for %s level", concept, level),
-				Messages: []mcp.PromptMessage{
+				Messages: []mote.PromptMessage{
 					{
 						Role: "system",
-						Content: mcp.TextContent{
+						Content: mote.TextContent{
 							Type: "text",
 							Text: fmt.Sprintf("You are an expert teacher who explains concepts clearly to %s.", levelDesc[level]),
 						},
 					},
 					{
 						Role: "user",
-						Content: mcp.TextContent{
+						Content: mote.TextContent{
 							Type: "text",
 							Text: fmt.Sprintf("Please explain %s to me.", strings.ToLower(concept)),
 						},
@@ -143,7 +143,7 @@ Here is the code to review:`, language, focus)
 	fmt.Println("  - explain-concept (concept*, level)")
 	fmt.Println("(* = required)")
 
-	if err := mcp.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
+	if err := mote.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}

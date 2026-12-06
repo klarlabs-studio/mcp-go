@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // samplingSession builds a session whose client declares every capability and

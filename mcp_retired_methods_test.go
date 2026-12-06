@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestRetiredMethods_GatedOffForModern confirms the lifecycle/legacy methods the

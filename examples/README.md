@@ -1,6 +1,8 @@
-# mcp-go Examples
+# Mote Examples
 
-This directory contains runnable examples demonstrating mcp-go features.
+Runnable examples for **Mote** (Model Context Protocol for Go, import path
+`go.klarlabs.de/mote`). Every example is part of the main module and is built
+by CI (`go build ./...`), so it always matches the current API.
 
 ## Examples
 
@@ -19,7 +21,8 @@ go run ./examples/basic
 ```
 
 ### [http](./http/)
-HTTP+SSE transport for web-based integrations.
+Streamable HTTP transport (`mote.ServeHTTP`, a single `/mcp` endpoint) with
+`/.well-known/mcp` server discovery.
 
 ```bash
 go run ./examples/http
@@ -54,6 +57,26 @@ v1.1 features: sampling (LLM requests), roots (workspace awareness), and logging
 go run ./examples/session
 ```
 
+### [grpc](./grpc/)
+The same server served over gRPC with `mote.ServeGRPC`.
+
+```bash
+go run ./examples/grpc
+```
+
+### [skills](./skills/)
+The experimental Skills extension: Agent Skills served as `skill://` resources
+with an automatic `skill://index.json` catalog.
+
+```bash
+go run ./examples/skills
+```
+
+### [stores](./stores/)
+A Redis-backed `transport.SessionStore` for session-based Streamable HTTP
+behind a load balancer. It is a library package (no `main`); copy it into your
+service and pass it with `transport.WithSessionStore`.
+
 ### [typed-client](./typed-client/)
 The typed client API: `client.Call`, reusable `NewTypedTool` handles, and the
 `DynamicTool` raw-JSON escape hatch, against an in-process server.
@@ -64,7 +87,7 @@ go run ./examples/typed-client
 
 ## Running Examples
 
-All examples use stdio transport by default (except `http`). To test with Claude Desktop or other MCP clients:
+All examples use the stdio transport except `http`, `grpc` and `typed-client`. To test with Claude Desktop or other MCP clients:
 
 1. Build the example:
    ```bash

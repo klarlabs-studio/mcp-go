@@ -112,7 +112,7 @@ func NewTypedTool[In, Out any](c *Client, name string) *TypedTool[In, Out] {
 }
 
 // NewClientTool returns a reusable typed handle for the named tool. It is an
-// alias of NewTypedTool, matching the top-level mcp.NewClientTool name.
+// alias of NewTypedTool, matching the top-level mote.NewClientTool name.
 func NewClientTool[In, Out any](c *Client, name string) *TypedTool[In, Out] {
 	return NewTypedTool[In, Out](c, name)
 }

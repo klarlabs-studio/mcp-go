@@ -8,15 +8,15 @@ import (
 	"os/signal"
 	"syscall"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
 func main() {
 	// Create server with resources capability
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "resources-example",
 		Version: "0.1.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Resources: true,
 		},
 	})
@@ -26,8 +26,8 @@ func main() {
 		Name("Settings").
 		Description("Application settings").
 		MimeType("application/json").
-		Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-			return &mcp.ResourceContent{
+		Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+			return &mote.ResourceContent{
 				URI:      uri,
 				MimeType: "application/json",
 				Text:     `{"theme": "dark", "language": "en"}`,
@@ -39,7 +39,7 @@ func main() {
 		Name("File").
 		Description("Read file content from the filesystem").
 		MimeType("text/plain").
-		Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
+		Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
 			path := params["path"]
 			if path == "" {
 				return nil, fmt.Errorf("path parameter is required")
@@ -49,7 +49,7 @@ func main() {
 			// For this example, we return mock content
 			content := fmt.Sprintf("Content of file: %s\n(This is simulated content)", path)
 
-			return &mcp.ResourceContent{
+			return &mote.ResourceContent{
 				URI:      uri,
 				MimeType: "text/plain",
 				Text:     content,
@@ -61,7 +61,7 @@ func main() {
 		Name("User").
 		Description("Get user by ID from database").
 		MimeType("application/json").
-		Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
+		Handler(func(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
 			id := params["id"]
 			if id == "" {
 				return nil, fmt.Errorf("id parameter is required")
@@ -70,7 +70,7 @@ func main() {
 			// Mock user data
 			user := fmt.Sprintf(`{"id": "%s", "name": "User %s", "email": "user%s@example.com"}`, id, id, id)
 
-			return &mcp.ResourceContent{
+			return &mote.ResourceContent{
 				URI:      uri,
 				MimeType: "application/json",
 				Text:     user,
@@ -96,7 +96,7 @@ func main() {
 	fmt.Println("  - file://{path}")
 	fmt.Println("  - db://users/{id}")
 
-	if err := mcp.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
+	if err := mote.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}

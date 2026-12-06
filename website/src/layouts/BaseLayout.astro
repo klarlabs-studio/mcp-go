@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { title, description = 'A Go framework for building Model Context Protocol (MCP) servers' } = Astro.props;
-const fullTitle = title === 'mcp-go' ? title : `${title} | mcp-go`;
+const fullTitle = title.startsWith('Mote') ? title : `${title} | Mote`;
 ---
 
 <!DOCTYPE html>

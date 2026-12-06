@@ -1,9 +1,9 @@
-package mcp
+package mote
 
 import (
 	"context"
 
-	"go.klarlabs.de/mcp/client"
+	"go.klarlabs.de/mote/client"
 )
 
 // Client is an MCP client. It speaks the typed call API to a server over a
@@ -48,8 +48,8 @@ var (
 // caller-supplied http.Client (see WithHTTPClient) — mcp-go never handles
 // tokens or credentials.
 //
-//	c, err := mcp.NewClient("https://scout.local",
-//	    mcp.WithHTTPClient(&http.Client{Transport: myAuthTransport}),
+//	c, err := mote.NewClient("https://scout.local",
+//	    mote.WithHTTPClient(&http.Client{Transport: myAuthTransport}),
 //	)
 func NewClient(url string, opts ...ClientOption) (*Client, error) {
 	tr, err := client.NewHTTPTransport(url, opts...)
@@ -74,7 +74,7 @@ func NewStdioClient(command string, args ...string) (*Client, error) {
 // output. This is the primary, recommended client API: define Go types for the
 // tool's input and output, and the client marshals/unmarshals for you.
 //
-//	out, err := mcp.Call[SearchInput, SearchOutput](ctx, c, "search",
+//	out, err := mote.Call[SearchInput, SearchOutput](ctx, c, "search",
 //	    SearchInput{Query: "hello", Limit: 10})
 func Call[In, Out any](ctx context.Context, c *Client, name string, in In) (Out, error) {
 	return client.Call[In, Out](ctx, c, name, in)
@@ -84,7 +84,7 @@ func Call[In, Out any](ctx context.Context, c *Client, name string, in In) (Out,
 // it once and call it many times. This is part of the primary, recommended
 // typed API.
 //
-//	search := mcp.NewClientTool[SearchInput, SearchOutput](c, "search")
+//	search := mote.NewClientTool[SearchInput, SearchOutput](c, "search")
 //	out, err := search.Call(ctx, SearchInput{Query: "hello"})
 func NewClientTool[In, Out any](c *Client, name string) *client.TypedTool[In, Out] {
 	return client.NewClientTool[In, Out](c, name)

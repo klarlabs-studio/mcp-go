@@ -1,6 +1,6 @@
-# mcp-go Website
+# Mote Website
 
-The official documentation website for mcp-go, built with [Astro](https://astro.build).
+The official documentation website for Mote, built with [Astro](https://astro.build).
 
 ## Development
 

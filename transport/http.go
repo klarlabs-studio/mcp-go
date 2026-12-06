@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // defaultMaxRequestBytes bounds a single POST /mcp body. JSON-RPC requests are

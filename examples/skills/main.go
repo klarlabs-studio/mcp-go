@@ -11,17 +11,17 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
 func main() {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "skills-example",
 		Version: "0.1.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Resources: true,
 		},
-	}, mcp.WithInstructions(
+	}, mote.WithInstructions(
 		"Load skill://git-workflow/SKILL.md for Git conventions.",
 	))
 
@@ -38,7 +38,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := mcp.ServeStdio(ctx, srv); err != nil {
+	if err := mote.ServeStdio(ctx, srv); err != nil {
 		fmt.Fprintf(os.Stderr, "serve: %v\n", err)
 		os.Exit(1)
 	}

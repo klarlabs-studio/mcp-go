@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestHandleToolsList_DeterministicOrder verifies that tools/list returns tools

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/middleware"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/middleware"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestSizeLimit(t *testing.T) {

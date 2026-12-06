@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"sync"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // ProgressToken is a unique identifier for tracking progress of a request.

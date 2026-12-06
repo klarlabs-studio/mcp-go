@@ -6,7 +6,7 @@
 // Example usage:
 //
 //	func TestMyServer(t *testing.T) {
-//	    srv := mcp.NewServer(mcp.ServerInfo{Name: "test", Version: "1.0.0"})
+//	    srv := mote.NewServer(mote.ServerInfo{Name: "test", Version: "1.0.0"})
 //	    srv.Tool("greet").Handler(func(ctx context.Context, input GreetInput) (string, error) {
 //	        return "Hello, " + input.Name, nil
 //	    })
@@ -29,9 +29,9 @@ import (
 	"sync"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
+	"go.klarlabs.de/mote/transport"
 )
 
 // JSON field names used in testutil request/response payloads.

@@ -1,6 +1,6 @@
 # Agent identity and Enterprise-Managed Auth
 
-mcp-go **advertises** identity metadata so gateways and clients can locate the
+Mote **advertises** identity metadata so gateways and clients can locate the
 right authorization servers. It does **not** validate tokens, run OAuth/OIDC
 flows, or enforce DPoP. Token acquisition and enforcement stay at the gateway
 (or your own middleware), matching the library's long-standing auth stance.
@@ -10,15 +10,15 @@ flows, or enforce DPoP. Token acquisition and enforcement stay at the gateway
 Use discovery options when serving Streamable HTTP:
 
 ```go
-discovery := mcp.NewServerDiscovery(manifest,
-    mcp.WithDiscoveryOAuthMetadata(mcp.OAuthMetadata{
+discovery := mote.NewServerDiscovery(manifest,
+    mote.WithDiscoveryOAuthMetadata(mote.OAuthMetadata{
         AuthorizationServers:      []string{"https://auth.example.com"},
         ProtectedResourceMetadata: "https://mcp.example.com/.well-known/oauth-protected-resource",
         ResourceIndicator:         "https://mcp.example.com/mcp",
         ScopesSupported:           []string{"mcp:tools"},
         OIDCConfiguration:         "https://auth.example.com/.well-known/openid-configuration",
     }),
-    mcp.WithDiscoveryAuthExtensions(mcp.AuthExtensions{
+    mote.WithDiscoveryAuthExtensions(mote.AuthExtensions{
         DPoP:                       true, // RFC 9449
         TokenExchange:              true, // RFC 8693
         IDJAG:                      "https://auth.example.com/oauth/id-jag", // EMA / SEP-990
@@ -26,9 +26,9 @@ discovery := mcp.NewServerDiscovery(manifest,
     }),
 )
 
-mcp.ServeHTTP(ctx, srv, ":8080",
-    mcp.WithDiscovery(discovery),
-    mcp.WithServerCard(mcp.NewServerCardFromDiscovery(discovery)),
+mote.ServeHTTP(ctx, srv, ":8080",
+    mote.WithDiscovery(discovery),
+    mote.WithServerCard(mote.NewServerCardFromDiscovery(discovery)),
 )
 ```
 
@@ -56,10 +56,10 @@ SEP-2127 Server Cards are connection metadata only. Do **not** put credentials
 or internal topology in a card. Prefer:
 
 ```go
-card := mcp.NewServerCardFromDiscovery(discovery,
-    mcp.WithServerCardName("com.example/weather"),
+card := mote.NewServerCardFromDiscovery(discovery,
+    mote.WithServerCardName("com.example/weather"),
 )
-mcp.ServeHTTP(ctx, srv, ":8080", mcp.WithServerCard(card), mcp.WithDiscovery(discovery))
+mote.ServeHTTP(ctx, srv, ":8080", mote.WithServerCard(card), mote.WithDiscovery(discovery))
 ```
 
 Served at `GET /mcp/server-card`, with AI Catalog entries at

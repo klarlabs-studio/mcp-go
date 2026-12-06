@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/server"
 )
 
 type ServerInfo struct {

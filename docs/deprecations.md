@@ -1,6 +1,6 @@
 # Deprecations
 
-mcp-go tracks the MCP specification. The 2026-07-28 stateless revision retires
+Mote tracks the MCP specification. The 2026-07-28 stateless revision retires
 three server-initiated features. They remain **fully functional for a 12-month
 window** so existing servers keep working — nothing is removed in v1. This page
 documents each deprecation and its migration.
@@ -30,7 +30,7 @@ the server's behalf. The stateless model removes server→client requests.
 
 ```go
 srv.Tool("summarize").Handler(func(ctx context.Context, in Input) (string, error) {
-    // Before: sess.CreateMessage(ctx, &mcp.CreateMessageRequest{...})
+    // Before: sess.CreateMessage(ctx, &mote.CreateMessageRequest{...})
     // After: call the provider SDK you already control.
     resp, err := llm.Complete(ctx, in.Text) // your Anthropic/OpenAI/etc. client
     if err != nil {
@@ -41,7 +41,7 @@ srv.Tool("summarize").Handler(func(ctx context.Context, in Input) (string, error
 ```
 
 For mid-call user input on a stateless server, use Multi Round-Trip Requests
-(MRTR) via `mcp.ElicitFromContext` / `input_required` rather than sampling.
+(MRTR) via `mote.ElicitFromContext` / `input_required` rather than sampling.
 
 This keeps the completion in-process, removes the client round-trip, and makes
 the handler testable without a sampling-capable client.

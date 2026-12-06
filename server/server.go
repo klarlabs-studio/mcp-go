@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // Icon represents an icon for UI display. A single Icon value serializes for

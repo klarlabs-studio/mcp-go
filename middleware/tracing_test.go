@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestTracingMiddleware(t *testing.T) {

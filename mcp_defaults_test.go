@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"bytes"
@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestServerUseMiddlewareIsApplied proves that middleware registered via

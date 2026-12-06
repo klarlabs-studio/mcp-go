@@ -7,26 +7,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h1>Frequently Asked Questions</h1>
 
     <section class="faq-item">
-      <h2>Why not just use an MCP SDK?</h2>
+      <h2>How is Mote different from the other Go MCP libraries?</h2>
       <p>
-        SDKs give you protocol correctness. They handle JSON-RPC encoding, message routing, and spec compliance.
-        But they don't give you application structure.
+        The official Go SDK (<code>github.com/modelcontextprotocol/go-sdk</code>) is the reference implementation
+        of the specification. mark3labs/mcp-go (<code>github.com/mark3labs/mcp-go</code>) is a widely used community
+        library. Both are solid choices, and both expose a package named <code>mcp</code>. Mote's import path is
+        <code>go.klarlabs.de/mote</code> and its package is <code>mote</code>; it was published as
+        <code>go.klarlabs.de/mcp</code> up to v1.30.1, and that path now forwards to Mote.
       </p>
       <p>
-        Building on an SDK means solving the same problems repeatedly: input validation, schema generation,
-        error handling, middleware, transport wiring. mcp-go solves these once—idiomatically and safely.
-      </p>
-      <p>
-        If you're building a one-off experiment, an SDK is fine. If you're building production services, mcp-go
-        provides the structure you'd end up building anyway.
+        Mote is built around a builder API with plain Go handlers, one middleware chain for every request, and the
+        same server served over stdio, Streamable HTTP, WebSocket or gRPC. See the
+        <a href="/mcp-go/comparison">comparison</a>.
       </p>
     </section>
 
     <section class="faq-item">
       <h2>Is this compatible with Claude / IDE MCP clients?</h2>
       <p>
-        Yes. mcp-go implements the full <a href="https://spec.modelcontextprotocol.io" target="_blank" rel="noopener">MCP specification</a>.
-        Servers built with mcp-go work with any MCP-compliant client, including:
+        Yes. Mote implements the full <a href="https://spec.modelcontextprotocol.io" target="_blank" rel="noopener">MCP specification</a>.
+        Servers built with Mote work with any MCP-compliant client, including:
       </p>
       <ul>
         <li>Claude Desktop</li>
@@ -44,26 +44,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p>
         Yes. Your server definition is transport-agnostic. The same tools, resources, and prompts work over any transport:
       </p>
-      <pre><code>{`srv := mcp.NewServer(mcp.ServerInfo{Name: "my-server", Version: "1.0.0"})
+      <pre><code>{`srv := mote.NewServer(mote.ServerInfo{Name: "my-server", Version: "1.0.0"})
 
 // Register tools, resources, prompts...
 srv.Tool("search").Handler(searchHandler)
 
 // Option 1: stdio for CLI tools
-mcp.ServeStdio(ctx, srv)
+mote.ServeStdio(ctx, srv)
 
 // Option 2: HTTP for web deployments
-mcp.ServeHTTP(ctx, srv, ":8080")
+mote.ServeHTTP(ctx, srv, ":8080")
 
 // Option 3: Run both simultaneously
-go mcp.ServeHTTP(ctx, srv, ":8080")
-mcp.ServeStdio(ctx, srv)`}</code></pre>
+go mote.ServeHTTP(ctx, srv, ":8080")
+mote.ServeStdio(ctx, srv)`}</code></pre>
     </section>
 
     <section class="faq-item">
       <h2>Does it handle authentication?</h2>
       <p>
-        No — by design. mcp-go never handles tokens, OAuth flows, or
+        No — by design. Mote never handles tokens, OAuth flows, or
         credentials. Auth lives entirely outside the library.
       </p>
       <p>
@@ -71,12 +71,12 @@ mcp.ServeStdio(ctx, srv)`}</code></pre>
         <code>http.Client</code> transport:
       </p>
       <pre><code>{`// API key, bearer, mTLS — your transport, your rules
-client, _ := mcp.NewClient(url, mcp.WithHTTPClient(&http.Client{
+client, _ := mote.NewClient(url, mote.WithHTTPClient(&http.Client{
     Transport: myAuthTransport,
 }))`}</code></pre>
       <p>
         On the <strong>server</strong>, terminate auth at the transport/proxy
-        layer (e.g. an API gateway or mTLS) or in your own middleware — mcp-go
+        layer (e.g. an API gateway or mTLS) or in your own middleware — Mote
         ships none.
       </p>
     </section>
@@ -84,7 +84,7 @@ client, _ := mcp.NewClient(url, mcp.WithHTTPClient(&http.Client{
     <section class="faq-item">
       <h2>How stable is the API?</h2>
       <p>
-        mcp-go follows <a href="https://semver.org" target="_blank" rel="noopener">semantic versioning</a>.
+        Mote follows <a href="https://semver.org" target="_blank" rel="noopener">semantic versioning</a>.
         The current API is stable for production use.
       </p>
       <ul>
@@ -100,7 +100,7 @@ client, _ := mcp.NewClient(url, mcp.WithHTTPClient(&http.Client{
     <section class="faq-item">
       <h2>What Go version is required?</h2>
       <p>
-        Go 1.25 or later. This is required for certain language features and dependency compatibility.
+        Go 1.26 or later. This is required for certain language features and dependency compatibility.
       </p>
     </section>
 
@@ -110,7 +110,7 @@ client, _ := mcp.NewClient(url, mcp.WithHTTPClient(&http.Client{
         Use context for cancellation and the progress API for status updates:
       </p>
       <pre><code>{`srv.Tool("process").Handler(func(ctx context.Context, in ProcessInput) (string, error) {
-    progress := mcp.ProgressFromContext(ctx)
+    progress := mote.ProgressFromContext(ctx)
     total := float64(100)
 
     for i := 0; i < 100; i++ {

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // mockRequestSender is a mock implementation of RequestSender for testing.

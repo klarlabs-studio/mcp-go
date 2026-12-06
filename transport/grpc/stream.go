@@ -7,9 +7,9 @@ import (
 	"io"
 	"sync"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
-	pb "go.klarlabs.de/mcp/transport/grpc/mcpv1"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
+	pb "go.klarlabs.de/mote/transport/grpc/mcpv1"
 )
 
 // handleStream processes messages from a bidirectional gRPC stream.

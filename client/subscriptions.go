@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // ErrNotificationsUnsupported is returned by StartNotifications when the

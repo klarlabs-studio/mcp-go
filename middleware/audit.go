@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // Shared string constants for middleware audit/auth/rate-limit/size-limit

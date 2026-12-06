@@ -1,11 +1,11 @@
-package mcp
+package mote
 
 import (
 	"context"
 	"encoding/json"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestToolsList_ProgressiveDiscovery(t *testing.T) {

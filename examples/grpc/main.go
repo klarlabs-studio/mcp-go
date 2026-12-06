@@ -21,7 +21,7 @@ import (
 	"syscall"
 	"time"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
 // SearchInput is the input for the search tool.
@@ -38,10 +38,10 @@ type SearchResult struct {
 
 func main() {
 	// Create server with tools capability
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "grpc-example-server",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools:     true,
 			Resources: true,
 		},
@@ -85,9 +85,9 @@ func main() {
 	fmt.Println("Press Ctrl+C to stop")
 
 	// Run server with gRPC transport
-	if err := mcp.ServeGRPC(ctx, srv, addr,
-		mcp.WithGRPCShutdownTimeout(10*time.Second),
-		mcp.WithGRPCDrainDelay(2*time.Second),
+	if err := mote.ServeGRPC(ctx, srv, addr,
+		mote.WithGRPCShutdownTimeout(10*time.Second),
+		mote.WithGRPCDrainDelay(2*time.Second),
 	); err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
@@ -134,7 +134,7 @@ func slowOperationHandler(ctx context.Context, input SlowInput) (string, error) 
 	}
 
 	// Get progress reporter from context
-	progress := mcp.ProgressFromContext(ctx)
+	progress := mote.ProgressFromContext(ctx)
 	total := float64(duration)
 
 	for i := 0; i < duration; i++ {
@@ -152,8 +152,8 @@ func slowOperationHandler(ctx context.Context, input SlowInput) (string, error) 
 	return fmt.Sprintf("Completed after %d seconds", duration), nil
 }
 
-func healthResourceHandler(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-	return &mcp.ResourceContent{
+func healthResourceHandler(ctx context.Context, uri string, params map[string]string) (*mote.ResourceContent, error) {
+	return &mote.ResourceContent{
 		URI:      uri,
 		MimeType: "application/json",
 		Text:     `{"status": "healthy", "transport": "grpc", "uptime": "running"}`,

@@ -1,3 +1,7 @@
+> **Historical design record** from the v0.1 MVP (December 2025). It is kept
+> for provenance and does not describe the current API; see the
+> [README](../README.md) and [GETTING_STARTED](./GETTING_STARTED.md).
+
 # Technical Design Document (TDD)
 
 **Product:** mcp-go

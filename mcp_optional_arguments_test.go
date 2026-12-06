@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"bytes"
@@ -15,8 +15,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
 )
 
 // The MCP schema (2025-11-25 and 2026-07-28) declares CallToolRequestParams

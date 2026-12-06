@@ -6,7 +6,7 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 const correlationIDKey contextKey = "correlationID"

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/client"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/client"
 )
 
 // freePort returns a currently-unused localhost address.
@@ -39,21 +39,21 @@ func waitForHealth(t *testing.T, addr string) {
 }
 
 func TestResourceSubscriptionPushE2E(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:         "push-test",
 		Version:      "1.0.0",
-		Capabilities: mcp.Capabilities{Resources: true, ResourceSubscribe: true},
+		Capabilities: mote.Capabilities{Resources: true, ResourceSubscribe: true},
 	})
 	srv.Resource("email://inbox").
 		Description("inbox").
-		Handler(func(_ context.Context, uri string, _ map[string]string) (*mcp.ResourceContent, error) {
-			return &mcp.ResourceContent{URI: uri, MimeType: "application/json", Text: "{}"}, nil
+		Handler(func(_ context.Context, uri string, _ map[string]string) (*mote.ResourceContent, error) {
+			return &mote.ResourceContent{URI: uri, MimeType: "application/json", Text: "{}"}, nil
 		})
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	addr := freePort(t)
-	go func() { _ = mcp.ServeHTTP(ctx, srv, addr, mcp.WithLegacyHTTP()) }()
+	go func() { _ = mote.ServeHTTP(ctx, srv, addr, mote.WithLegacyHTTP()) }()
 	waitForHealth(t, addr)
 
 	tr, err := client.NewHTTPTransport("http://" + addr)

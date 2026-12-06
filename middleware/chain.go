@@ -4,7 +4,7 @@ package middleware
 import (
 	"context"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // HandlerFunc is the signature for request handlers.

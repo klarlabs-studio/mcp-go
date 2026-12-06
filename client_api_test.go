@@ -1,4 +1,4 @@
-package mcp_test
+package mote_test
 
 import (
 	"context"
@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	mcp "go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // jsonRPCResult writes a JSON-RPC response wrapping a tools/call result whose
@@ -44,13 +44,13 @@ func TestNewClient_TypedCall(t *testing.T) {
 	srv := toolCallServer(t, `{"message":"hello World"}`)
 	defer srv.Close()
 
-	c, err := mcp.NewClient(srv.URL)
+	c, err := mote.NewClient(srv.URL)
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
 	defer func() { _ = c.Close() }()
 
-	out, err := mcp.Call[greetIn, greetOut](context.Background(), c, "greet", greetIn{Name: "World"})
+	out, err := mote.Call[greetIn, greetOut](context.Background(), c, "greet", greetIn{Name: "World"})
 	if err != nil {
 		t.Fatalf("Call: %v", err)
 	}
@@ -65,13 +65,13 @@ func TestNewClient_WithHTTPClient(t *testing.T) {
 
 	// A caller-supplied http.Client is the only auth/transport hook.
 	hc := &http.Client{}
-	c, err := mcp.NewClient(srv.URL, mcp.WithHTTPClient(hc))
+	c, err := mote.NewClient(srv.URL, mote.WithHTTPClient(hc))
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
 	defer func() { _ = c.Close() }()
 
-	out, err := mcp.Call[greetIn, greetOut](context.Background(), c, "greet", greetIn{Name: "x"})
+	out, err := mote.Call[greetIn, greetOut](context.Background(), c, "greet", greetIn{Name: "x"})
 	if err != nil {
 		t.Fatalf("Call: %v", err)
 	}
@@ -84,13 +84,13 @@ func TestNewClientTool_TopLevel(t *testing.T) {
 	srv := toolCallServer(t, `{"message":"bound"}`)
 	defer srv.Close()
 
-	c, err := mcp.NewClient(srv.URL)
+	c, err := mote.NewClient(srv.URL)
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
 	defer func() { _ = c.Close() }()
 
-	tool := mcp.NewClientTool[greetIn, greetOut](c, "greet")
+	tool := mote.NewClientTool[greetIn, greetOut](c, "greet")
 	out, err := tool.Call(context.Background(), greetIn{Name: "y"})
 	if err != nil {
 		t.Fatalf("tool.Call: %v", err)
@@ -104,7 +104,7 @@ func TestClient_CallRaw_TopLevel(t *testing.T) {
 	srv := toolCallServer(t, `{"message":"raw"}`)
 	defer srv.Close()
 
-	c, err := mcp.NewClient(srv.URL)
+	c, err := mote.NewClient(srv.URL)
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
@@ -123,16 +123,16 @@ func TestClient_CallRaw_TopLevel(t *testing.T) {
 	}
 }
 
-// toolInterface documents that mcp.Tool is the dynamic escape-hatch interface.
-func toolInterface(c *mcp.Client) mcp.Tool {
-	return mcp.NewDynamicTool(c, "greet")
+// toolInterface documents that mote.Tool is the dynamic escape-hatch interface.
+func toolInterface(c *mote.Client) mote.Tool {
+	return mote.NewDynamicTool(c, "greet")
 }
 
 func TestMCPTool_InterfaceName(t *testing.T) {
 	srv := toolCallServer(t, `{"message":"ok"}`)
 	defer srv.Close()
 
-	c, err := mcp.NewClient(srv.URL)
+	c, err := mote.NewClient(srv.URL)
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
@@ -146,7 +146,7 @@ func TestMCPTool_InterfaceName(t *testing.T) {
 
 func TestNewStdioClient_Validation(t *testing.T) {
 	// A non-existent command must surface an error rather than panic.
-	if _, err := mcp.NewStdioClient("definitely-not-a-real-binary-xyz"); err == nil {
+	if _, err := mote.NewStdioClient("definitely-not-a-real-binary-xyz"); err == nil {
 		t.Fatal("expected error for non-existent command")
 	}
 }

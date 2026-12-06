@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"sync"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // ErrConnectionClosed is returned by [Stdio.SendRequest] when the stdio

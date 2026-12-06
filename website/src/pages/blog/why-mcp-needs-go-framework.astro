@@ -4,9 +4,9 @@ import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
 
 <BlogPostLayout
   title="Why MCP needs a real Go framework (and not just SDKs)"
-  subtitle="Or: why we built mcp-go — the Gin-style framework for MCP servers in Go"
+  subtitle="Or: why we built Mote — the Gin-style framework for MCP servers in Go"
   date="2024-12-27"
-  description="This post explains why MCP needs a real Go framework, how SDKs and frameworks differ, and why we built mcp-go."
+  description="This post explains why MCP needs a real Go framework, how SDKs and frameworks differ, and why we built Mote (first published as mcp-go)."
 >
 
 <p>
@@ -24,7 +24,7 @@ import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
 </p>
 
 <p>
-  This post explains why MCP needs a real Go framework, how SDKs and frameworks differ, and why we built mcp-go.
+  This post explains why MCP needs a real Go framework, how SDKs and frameworks differ, and why we built Mote (first published as mcp-go).
 </p>
 
 <hr />
@@ -90,10 +90,10 @@ They live at different layers.</p>
 
 <hr />
 
-<h2>Enter mcp-go</h2>
+<h2>Enter Mote</h2>
 
 <p>
-  mcp-go is a Go framework for building MCP servers, designed the same way Gin was designed for HTTP.
+  Mote is a Go framework for building MCP servers, designed the same way Gin was designed for HTTP.
 </p>
 
 <p><strong>What it focuses on:</strong></p>
@@ -115,7 +115,7 @@ They live at different layers.</p>
   <li>protocol reinvention</li>
 </ul>
 
-<p>If the MCP SDK is the kernel, mcp-go is the runtime.</p>
+<p>If the MCP SDK is the kernel, Mote is the runtime.</p>
 
 <hr />
 
@@ -124,7 +124,7 @@ They live at different layers.</p>
 <p>Instead of manually decoding maps and validating input, you write:</p>
 
 <pre><code>{`srv.Tool("search").
-    Input(SearchInput{}).
+    Description("Search the catalog").
     Handler(func(ctx context.Context, in SearchInput) (any, error) {
         return svc.Search(ctx, in.Query, in.Limit)
     })`}</code></pre>
@@ -150,11 +150,11 @@ They live at different layers.</p>
   <li>a framework for building real systems</li>
 </ul>
 
-<p>That's where mcp-go fits.</p>
+<p>That's where Mote fits.</p>
 
 <hr />
 
-<h2>Who mcp-go is for</h2>
+<h2>Who Mote is for</h2>
 
 <ul>
   <li>Go platform and infra teams</li>
@@ -178,12 +178,12 @@ They live at different layers.</p>
 </p>
 
 <p>
-  That's why we built mcp-go — and why we think MCP in Go needs one.
+  That's why we built Mote — and why we think MCP in Go needs one.
 </p>
 
 <p>
   <a href="https://github.com/klarlabs-studio/mcp-go" target="_blank" rel="noopener">
-    View mcp-go on GitHub &rarr;
+    View Mote on GitHub &rarr;
   </a>
 </p>
 

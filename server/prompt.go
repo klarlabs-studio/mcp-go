@@ -3,7 +3,7 @@ package server
 import (
 	"context"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TextContent represents text content in a prompt message.

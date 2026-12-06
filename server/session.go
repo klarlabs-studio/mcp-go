@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // Session represents a bidirectional MCP session with a client.

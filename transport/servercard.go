@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // Server Card media types and schema URI (SEP-2127 / experimental-ext-server-card).

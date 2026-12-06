@@ -6,7 +6,7 @@ import (
 
 	"go.klarlabs.de/fortify/ratelimit"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // clientIDKey carries a per-client identifier used as the default rate-limit
