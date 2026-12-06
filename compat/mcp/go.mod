@@ -3,6 +3,8 @@ module go.klarlabs.de/mcp
 
 go 1.26.0
 
+toolchain go1.26.11
+
 require (
 	go.klarlabs.de/mote v1.31.0
 	go.opentelemetry.io/otel v1.47.0

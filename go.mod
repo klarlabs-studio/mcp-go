@@ -2,6 +2,8 @@ module go.klarlabs.de/mote
 
 go 1.26.0
 
+toolchain go1.26.11
+
 require (
 	github.com/alicebob/miniredis/v2 v2.38.0
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
