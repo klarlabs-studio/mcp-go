@@ -1,4 +1,4 @@
-.PHONY: all build test lint coverage bench clean help hooks
+.PHONY: all build build-examples docs-check test lint coverage bench clean help hooks
 
 # Default target
 all: lint test build
@@ -10,6 +10,11 @@ build:
 # Build examples
 build-examples:
 	go build ./examples/...
+
+# Compile every Go snippet in README, docs/, examples/README and the website,
+# and validate context7.json
+docs-check:
+	go test -count=1 ./internal/doccheck/
 
 # Run tests
 test:
@@ -88,6 +93,7 @@ help:
 	@echo "  all           - Run lint, test, and build (default)"
 	@echo "  build         - Build all packages"
 	@echo "  build-examples- Build example applications"
+	@echo "  docs-check    - Compile doc snippets, validate context7.json"
 	@echo "  test          - Run tests with race detection"
 	@echo "  test-v        - Run tests with verbose output"
 	@echo "  lint          - Run golangci-lint"
