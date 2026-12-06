@@ -89,9 +89,12 @@ Relevant Go module rules:
     package must have a same-named forwarder in the compat package. Adding
     API to mote without running `go generate ./internal/compatgen` fails CI.
   - **Old-API program:** a test in the compat module, written exactly as a
-    v1.30.1 user would write it (imports `go.klarlabs.de/mcp/...`), builds a
-    server with tools, resources, prompts and middleware and calls it through
-    `go.klarlabs.de/mcp/testutil`.
+    v1.30.1 user would write it (imports `go.klarlabs.de/mcp/...` only),
+    builds a server with tools, resources, prompts and middleware. It calls
+    the server in-process through `go.klarlabs.de/mcp/testutil` and over
+    Streamable HTTP through `go.klarlabs.de/mcp/client`.
+  - **Freshness:** `go run ./internal/compatgen -check` fails when a
+    generated file differs from what the generator would write now.
 
 ### 3. The vanity host maps both paths to the renamed repository
 
@@ -118,7 +121,7 @@ separately.
   version once through proxy.golang.org so that each one is cached (the PR
   describes the command).
 - **Fetching directly from VCS via the subdirectory mapping needs Go 1.25 or
-  later.** Mote already requires Go 1.25. Older toolchains resolve through
+  later.** Mote already requires Go 1.26. Older toolchains resolve through
   the proxy.
 - **Release order matters:** tag `v1.31.0` (mote) first, then
   `compat/mcp/v1.31.0`, then switch the vanity mapping. The release
@@ -126,6 +129,23 @@ separately.
   start a mote release.
 - **Every generated forwarder is plain Go.** No reflection and no build
   tags. Forwarder files are regenerated, never edited by hand.
+- **Deprecation is declared once, on the module.** The compat go.mod carries
+  `// Deprecated: use go.klarlabs.de/mote`. The package docs say where the
+  code moved but have no `Deprecated:` paragraph, and no identifier is
+  marked deprecated. Linters such as staticcheck (SA1019) report every use
+  of a deprecated package or identifier, and consumers' lint gates would
+  fail after a version bump. That would contradict "existing code
+  compiles unchanged".
+- **Package variables are copied, not shared.** Go cannot alias a variable.
+  Sentinel errors, function-valued variables and lookup tables behave
+  identically, because they hold the same pointers and backing arrays.
+  `middleware.CorrelationIDHeader` and `middleware.TraceIDHeader` are plain
+  strings: assigning to the old ones does not change mote's behaviour. Code
+  that reassigns them must move to `go.klarlabs.de/mote/middleware`.
+- **The OpenTelemetry instrumentation scope stays `go.klarlabs.de/mcp`.**
+  Users filter traces and metrics on it, and the move must not silently
+  break dashboards or alerts. Renaming the scope would be a separate,
+  announced change.
 
 ## Alternatives considered
 

@@ -1,4 +1,4 @@
-.PHONY: all build build-examples docs-check test lint coverage bench clean help hooks
+.PHONY: all build build-examples docs-check compat-gen compat-check test lint coverage bench clean help hooks
 
 # Default target
 all: lint test build
@@ -15,6 +15,14 @@ build-examples:
 # and validate context7.json
 docs-check:
 	go test -count=1 ./internal/doccheck/
+
+# Regenerate the go.klarlabs.de/mcp forwarding module (compat/mcp)
+compat-gen:
+	go run ./internal/compatgen
+
+# Check that the forwarders are current, complete, and pass their tests
+compat-check:
+	go test -count=1 ./internal/compatcheck/
 
 # Run tests
 test:
@@ -94,6 +102,8 @@ help:
 	@echo "  build         - Build all packages"
 	@echo "  build-examples- Build example applications"
 	@echo "  docs-check    - Compile doc snippets, validate context7.json"
+	@echo "  compat-gen    - Regenerate the go.klarlabs.de/mcp forwarders"
+	@echo "  compat-check  - Verify the forwarders (fresh, complete, tested)"
 	@echo "  test          - Run tests with race detection"
 	@echo "  test-v        - Run tests with verbose output"
 	@echo "  lint          - Run golangci-lint"
