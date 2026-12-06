@@ -19,6 +19,10 @@ type context7Config struct {
 	ExcludeFolders []string `json:"excludeFolders"`
 	ExcludeFiles   []string `json:"excludeFiles"`
 	Rules          []string `json:"rules"`
+	// Ownership claim (https://context7.com/docs/howto/claiming-libraries):
+	// the library page and the public key Context7 generated for it.
+	URL       string `json:"url"`
+	PublicKey string `json:"public_key"`
 }
 
 func TestContext7Config(t *testing.T) {
@@ -46,6 +50,9 @@ func TestContext7Config(t *testing.T) {
 		{"<= 50 excludeFolders", len(cfg.ExcludeFolders) <= 50},
 		{"<= 100 excludeFiles", len(cfg.ExcludeFiles) <= 100},
 		{"1..50 rules", len(cfg.Rules) > 0 && len(cfg.Rules) <= 50},
+		{"claim url is this library's page, if set", cfg.URL == "" || cfg.URL == "https://context7.com/klarlabs-studio/mote"},
+		{"claim public_key is a pk_ key, if set", cfg.PublicKey == "" || strings.HasPrefix(cfg.PublicKey, "pk_")},
+		{"claim has both url and public_key, or neither", (cfg.URL == "") == (cfg.PublicKey == "")},
 	}
 	for _, c := range checks {
 		if !c.ok {

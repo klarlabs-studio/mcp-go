@@ -45,5 +45,7 @@
     "Add middleware with srv.Use(mote.Recover(), mote.RequestID(), mote.Timeout(d)) or pass mote.WithMiddleware(...) to a Serve function.",
     "Mote implements no authentication. Put auth in a proxy, in HTTP middleware in front of ServeHTTP, or in a custom mote.Middleware.",
     "Test servers in-process with go.klarlabs.de/mote/testutil: tc := testutil.NewTestClient(t, srv); defer tc.Close(); tc.CallTool(\"name\", map[string]any{...})."
-  ]
+  ],
+  "url": "https://context7.com/klarlabs-studio/mote",
+  "public_key": "pk_9oDpNXg1nOxU3Ou3B8dak"
 }
