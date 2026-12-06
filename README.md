@@ -19,7 +19,7 @@ wraps every request.
 | Module / import path | `go.klarlabs.de/mote` |
 | Repository | [github.com/klarlabs-studio/mcp-go](https://github.com/klarlabs-studio/mcp-go) |
 | First release under this path | v1.31.0 (same API as `go.klarlabs.de/mcp` v1.30.1) |
-| Go | 1.25 or later |
+| Go | 1.26 or later |
 | MCP revisions | 2024-11-05 through 2026-07-28, negotiated per request |
 | Transports | stdio, Streamable HTTP, WebSocket, gRPC |
 
@@ -307,7 +307,7 @@ Want to add your project? Open a PR!
 go get go.klarlabs.de/mote
 ```
 
-Requires Go 1.25 or later.
+Requires Go 1.26 or later.
 
 ---
 
@@ -844,4 +844,6 @@ Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md)
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License - see [LICENSE](LICENSE) for details. Forks are welcome; the
+[trademark policy](TRADEMARK.md) explains how a fork may and may not use the
+name Mote.

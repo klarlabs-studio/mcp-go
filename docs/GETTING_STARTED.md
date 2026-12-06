@@ -18,7 +18,7 @@ serves the result over stdio, Streamable HTTP, WebSocket or gRPC.
 
 ## Prerequisites
 
-- **Go 1.25** or later
+- **Go 1.26** or later
 - Basic Go knowledge (packages, structs, functions)
 - No prior MCP knowledge required
 

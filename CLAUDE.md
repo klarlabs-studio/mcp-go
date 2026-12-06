@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**mcp-go** is a Go framework for building Model Context Protocol (MCP) servers. The goal is to provide Gin-like developer experience for MCP, enabling Go developers to expose tools, resources, and prompts with strong typing, middleware support, and production-ready defaults.
+**Mote** (module `go.klarlabs.de/mote`, package `mote`; formerly mcp-go at `go.klarlabs.de/mcp`) is a Go framework for building Model Context Protocol (MCP) servers. The goal is to provide Gin-like developer experience for MCP, enabling Go developers to expose tools, resources, and prompts with strong typing, middleware support, and production-ready defaults.
 
 ## Planning
 
@@ -41,9 +41,12 @@ golangci-lint run
 ## Architecture
 
 ```
-mcp-go/
-├── mcp.go              # Public API facade - main entry point
+mote/
+├── mote.go             # Public API facade - main entry point (package mote)
 ├── mcp_test.go         # Integration tests for the public API
+├── compat/mcp/         # Deprecated go.klarlabs.de/mcp forwarding module (generated; ADR 0001)
+├── internal/compatgen/ # Generates compat/mcp: `make compat-gen`; CI runs `make compat-check`
+├── internal/doccheck/  # Compiles every doc snippet; `make docs-check`
 ├── go.mod              # Module definition
 │
 ├── protocol/           # MCP protocol layer (JSON-RPC 2.0)
@@ -156,7 +159,7 @@ func TestX(t *testing.T) {
 
 ## Known Failure Modes
 
-- **Worktree subagents spawn from an old base.** `Agent(isolation: "worktree")` branches from `main`/the last release tag, **not** the current working branch. Every parallel worktree agent must run `git merge --ff-only <target-branch>` as its first step, and be scoped to **disjoint files** so integration stays cherry-pick/fast-forward-clean. Do the shared-dispatcher (`mcp.go`) / version-integration work yourself, sequentially — never fan it out.
+- **Worktree subagents spawn from an old base.** `Agent(isolation: "worktree")` branches from `main`/the last release tag, **not** the current working branch. Every parallel worktree agent must run `git merge --ff-only <target-branch>` as its first step, and be scoped to **disjoint files** so integration stays cherry-pick/fast-forward-clean. Do the shared-dispatcher (`mote.go`) / version-integration work yourself, sequentially — never fan it out.
 - **`main` is protected (`strict` + 4 required checks: Lint/Build/Test/Security), but CI only runs on PRs targeting `main`.** Stacked PRs that target intermediate branches can never satisfy the gate. To land a stack: retarget each PR to `main` bottom-up, then merge. `enforce_admins` is off, so `gh pr merge --admin` is the intended path once the work is verified green locally — but the harness safety classifier will block the bypass until the user explicitly authorizes it.
 - **Stale LSP diagnostics leak from `.claude/worktrees/` copies** into the main-checkout view (phantom undefined symbols / unused imports). Don't trust them mid-parallel-run — confirm with a real `go build` / `go test`.
 - **Stale Dependabot "fixed in vX" alerts are a downgrade trap (fleet).** When a consumer's mcp-go bump PR already pulls a transitive dep (`golang.org/x/crypto`, `x/net`, …) *past* the alert's fix version, the alert on `main` is stale and clears once the bump merges. `go get <pkg>@<fix-version>` to "fix" it then *downgrades* the dep — and can drag `go.klarlabs.de/mcp` itself back a version via MVS. Merge the bump; never `go get` a lower pin against a stale alert.
