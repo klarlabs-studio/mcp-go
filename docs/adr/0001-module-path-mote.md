@@ -105,6 +105,16 @@ the subdirectory, and `generate.sh` emits it as the fourth `go-import` field.
 The exact diff is in the PR description. The vanity repository is changed
 separately.
 
+### 4. Lifecycle of `go.klarlabs.de/mcp` (owner decision, 2026-12-08)
+
+`go.klarlabs.de/mcp` is **frozen at v1.31.0** (`compat/mcp/v1.31.0`) and is
+**never removed**: the module, its tags and the vanity mapping stay, and no
+version is retracted. Fixes reach its users through the `go.klarlabs.de/mote`
+version their build selects. All Klarlabs repositories migrate to
+`go.klarlabs.de/mote` now; the forwarding module exists for outside users only.
+The Rust crates (`klarlabs-mcp` → `mote-rs`) follow the same lifecycle, see
+[their ADR 0001](https://github.com/klarlabs-studio/mote-rs/blob/main/docs/adr/0001-crate-names-mote-rs.md).
+
 ## Consequences
 
 - **Existing code compiles unchanged** after `go get go.klarlabs.de/mcp@v1.31.0`.
