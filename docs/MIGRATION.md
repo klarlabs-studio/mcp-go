@@ -34,6 +34,25 @@ go get go.klarlabs.de/mcp@v1.31.0   # same API, now backed by go.klarlabs.de/mot
 values between migrated and unmigrated code. The forwarding module gets no
 new features. New API appears in `go.klarlabs.de/mote` only.
 
+### Lifecycle of go.klarlabs.de/mcp
+
+- **Frozen at v1.31.0.** `compat/mcp/v1.31.0` is the last release of
+  `go.klarlabs.de/mcp`. There will be no further `compat/mcp/...` tags.
+- **Never removed.** The module, its tags and the vanity mapping stay in
+  place, and no version is retracted, so builds that still import
+  `go.klarlabs.de/mcp` keep resolving.
+- **Fixes still reach you through Mote.** The forwarders call into
+  `go.klarlabs.de/mote`, so a build that selects a newer Mote gets its fixes:
+  `go get go.klarlabs.de/mote@latest` (or `go get -u ./...`) in a module that
+  still imports `go.klarlabs.de/mcp`.
+- **Klarlabs repositories migrate now.** First-party code moves to
+  `go.klarlabs.de/mote` directly; the forwarding module is kept for outside
+  users.
+
+The Rust crates follow the same lifecycle: `klarlabs-mcp` and
+`klarlabs-mcp-protocol` 0.3.0 forward to `mote-rs` and `mote-rs-protocol`. See
+[Mote for Rust's migration guide](https://github.com/klarlabs-studio/mote-rs/blob/main/docs/MIGRATION.md).
+
 ### Switching
 
 1. Rewrite the import paths:
