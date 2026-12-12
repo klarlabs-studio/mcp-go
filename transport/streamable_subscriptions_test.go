@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestStreamableHTTP_SubscriptionsListenStream drives the full subscriptions/listen

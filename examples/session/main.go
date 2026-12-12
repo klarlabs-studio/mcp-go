@@ -13,7 +13,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
 // AnalyzeInput is the input for the analyze tool.
@@ -22,10 +22,10 @@ type AnalyzeInput struct {
 }
 
 func main() {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "session-example",
 		Version: "1.0.0",
-		Capabilities: mcp.Capabilities{
+		Capabilities: mote.Capabilities{
 			Tools: true,
 		},
 	})
@@ -35,7 +35,7 @@ func main() {
 		Description("Analyze a topic using client LLM (sampling)").
 		Handler(func(ctx context.Context, input AnalyzeInput) (string, error) {
 			// Get session from context
-			session := mcp.SessionFromContext(ctx)
+			session := mote.SessionFromContext(ctx)
 			if session == nil {
 				return "", fmt.Errorf("no session available")
 			}
@@ -51,11 +51,11 @@ func main() {
 
 			// Request LLM completion from client
 			//nolint:staticcheck // demonstrates the deprecated (still-functional) sampling API
-			result, err := session.CreateMessage(ctx, &mcp.CreateMessageRequest{
-				Messages: []mcp.SamplingMessage{
+			result, err := session.CreateMessage(ctx, &mote.CreateMessageRequest{
+				Messages: []mote.SamplingMessage{
 					{
-						Role:    mcp.RoleUser,
-						Content: mcp.NewTextContent(fmt.Sprintf("Provide a brief analysis of: %s", input.Topic)),
+						Role:    mote.RoleUser,
+						Content: mote.NewTextContent(fmt.Sprintf("Provide a brief analysis of: %s", input.Topic)),
 					},
 				},
 				MaxTokens: 200,
@@ -72,8 +72,8 @@ func main() {
 	// Register a tool that lists client roots
 	srv.Tool("list-workspace").
 		Description("List the client's workspace roots").
-		Handler(func(ctx context.Context, _ struct{}) ([]mcp.Root, error) {
-			session := mcp.SessionFromContext(ctx)
+		Handler(func(ctx context.Context, _ struct{}) ([]mote.Root, error) {
+			session := mote.SessionFromContext(ctx)
 			if session == nil {
 				return nil, fmt.Errorf("no session available")
 			}
@@ -106,7 +106,7 @@ func main() {
 	fmt.Fprintln(os.Stderr, "Starting MCP server with session features...")
 	fmt.Fprintln(os.Stderr, "Features: sampling, roots, logging")
 
-	if err := mcp.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
+	if err := mote.ServeStdio(ctx, srv); err != nil && err != context.Canceled {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}

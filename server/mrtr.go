@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"sort"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // Multi Round-Trip Requests (MRTR, MCP 2026-07-28) replace every

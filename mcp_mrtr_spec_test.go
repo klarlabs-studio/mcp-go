@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"bytes"
@@ -12,8 +12,8 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // MRTR wire conformance against the published MCP 2026-07-28 schema.

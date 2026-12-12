@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // streamableTestHandler is a minimal MCP handler exercising the streamable

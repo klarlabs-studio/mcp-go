@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/client"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/client"
 )
 
 // The legacy handshake over HTTP, with nothing but defaults on either side.
@@ -19,7 +19,7 @@ import (
 // New + Initialize over HTTP — nox's `attack mcp --http` and roady's SDK among
 // them.
 func TestInitializeOverHTTPWithDefaults(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{Name: "init-test", Version: "1.0.0"})
+	srv := mote.NewServer(mote.ServerInfo{Name: "init-test", Version: "1.0.0"})
 	srv.Tool("echo").
 		Description("echo").
 		Handler(func(_ context.Context, _ struct{}) (string, error) { return "ok", nil })
@@ -27,7 +27,7 @@ func TestInitializeOverHTTPWithDefaults(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	addr := freePort(t)
-	go func() { _ = mcp.ServeHTTP(ctx, srv, addr) }()
+	go func() { _ = mote.ServeHTTP(ctx, srv, addr) }()
 	waitForHealth(t, addr)
 
 	tr, err := client.NewHTTPTransport("http://" + addr)

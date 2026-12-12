@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 func TestServerDiscovery(t *testing.T) {

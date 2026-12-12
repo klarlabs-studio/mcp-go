@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // Sentinel errors from the augmented-task registry, mapped to JSON-RPC

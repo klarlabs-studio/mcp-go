@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/middleware"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/middleware"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestRateLimit(t *testing.T) {

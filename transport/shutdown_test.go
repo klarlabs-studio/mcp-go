@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/transport"
 )
 
 func TestShutdownManager(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // TestStdioInjectsSession guards the Phase 0 fix: the stdio transport now

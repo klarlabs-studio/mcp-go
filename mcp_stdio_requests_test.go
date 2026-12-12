@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
+	"go.klarlabs.de/mote/transport"
 )
 
 // stdioPeer is a hand-rolled MCP client over in-memory pipes, driving the real

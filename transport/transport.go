@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // JSONRPCVersion is the JSON-RPC version emitted in every transport-level

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Mote",
+  "description": "Mote: Model Context Protocol (MCP) for Go. A Go framework for building MCP servers and clients with typed tool handlers, generated JSON Schema, middleware, and stdio, Streamable HTTP, WebSocket and gRPC transports. Import path go.klarlabs.de/mote (package mote); formerly go.klarlabs.de/mcp.",
+  "folders": [
+    "docs",
+    "examples"
+  ],
+  "excludeFolders": [
+    "website",
+    "internal",
+    "e2e",
+    "testdata",
+    "**/testdata",
+    "vendor",
+    "node_modules",
+    "memory",
+    ".roady",
+    ".github",
+    "adr",
+    "compat"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "CODE_OF_CONDUCT.md",
+    "CLAUDE.md",
+    "MIGRATION.md",
+    "prd.md",
+    "tdd.md",
+    "backlog.md",
+    "revisions-roadmap.md"
+  ],
+  "rules": [
+    "Import Mote as go.klarlabs.de/mote (package mote). It is not github.com/mark3labs/mcp-go or github.com/modelcontextprotocol/go-sdk; those use package mcp with different APIs.",
+    "go.klarlabs.de/mcp is Mote's deprecated former path and forwards to Mote. Write new code against go.klarlabs.de/mote and its subpackages server, client and middleware.",
+    "Create a server with mote.NewServer and a mote.ServerInfo value that sets Name and Version. Mote has no server.NewMCPServer, mcp.Implementation or mcp.AddTool.",
+    "Register a tool with srv.Tool, then Description and Handler. The handler takes an input struct, optionally after a context.Context, and returns an output value and an error.",
+    "Describe tool input with struct tags: json names the field, jsonschema sets rules such as required, description, minimum, maximum, default and enum.",
+    "Return plain values from tool handlers; a returned error becomes an isError tool result. For structured content, set OutputSchema and return mote.StructuredResult.",
+    "Register a resource with srv.Resource and a URI template, then Handler. The handler gets the context, the URI and the template parameters as a map, and returns a mote.ResourceContent.",
+    "Register a prompt with srv.Prompt, its Argument entries and a Handler. The handler gets the context and the arguments as a map, and returns a mote.PromptResult.",
+    "Serve with mote.ServeStdio, mote.ServeHTTP, mote.ServeWebSocket or mote.ServeGRPC. ServeHTTP defaults to stateless Streamable HTTP on the /mcp path.",
+    "With the stdio transport, stdout carries the protocol, so log to stderr only. mote.Logger is an interface with Debug, Info, Warn and Error methods, not a slog.Logger.",
+    "Add middleware with srv.Use, for example mote.Recover, mote.RequestID and mote.Timeout, or pass mote.WithMiddleware to a Serve function.",
+    "Mote implements no authentication. Put auth in a proxy, in HTTP middleware in front of ServeHTTP, or in a custom mote.Middleware.",
+    "Test servers in-process with the go.klarlabs.de/mote/testutil package: testutil.NewTestClient returns a client whose CallTool takes a tool name and an argument map; Close it when done."
+  ],
+  "url": "https://context7.com/klarlabs-studio/mote",
+  "public_key": "pk_9oDpNXg1nOxU3Ou3B8dak"
+}

@@ -6,9 +6,9 @@ import (
 	"errors"
 	"testing"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/client"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/client"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestMRTRRoundTripOverHTTP drives an elicitation through the stateless MRTR
@@ -16,11 +16,11 @@ import (
 // input_required with a spec-shaped inputRequests map, the client answers by
 // key, and the retry completes.
 func TestMRTRRoundTripOverHTTP(t *testing.T) {
-	srv := mcp.NewServer(mcp.ServerInfo{Name: "mrtr", Version: "1.0.0"})
+	srv := mote.NewServer(mote.ServerInfo{Name: "mrtr", Version: "1.0.0"})
 	srv.Tool("greet").
 		Description("asks for a name").
 		Handler(func(ctx context.Context, _ struct{}) (string, error) {
-			res, err := mcp.ElicitFromContext(ctx).Elicit(ctx, &mcp.ElicitRequest{
+			res, err := mote.ElicitFromContext(ctx).Elicit(ctx, &mote.ElicitRequest{
 				Message: "Your name?",
 				RequestedSchema: map[string]any{
 					"type":       "object",
@@ -36,7 +36,7 @@ func TestMRTRRoundTripOverHTTP(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	addr := freePort(t)
-	go func() { _ = mcp.ServeHTTP(ctx, srv, addr) }()
+	go func() { _ = mote.ServeHTTP(ctx, srv, addr) }()
 	waitForHealth(t, addr)
 
 	tr, err := client.NewHTTPTransport("http://" + addr)

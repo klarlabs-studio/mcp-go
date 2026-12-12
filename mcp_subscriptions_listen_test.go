@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // TestSubscriptionsListen_ReturnsSubscriptionID verifies that a modern

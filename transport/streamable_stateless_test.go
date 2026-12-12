@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // TestStreamableStateless_NoSessionIDRequired confirms that in stateless mode a

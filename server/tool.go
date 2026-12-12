@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"go.klarlabs.de/mcp/schema"
+	"go.klarlabs.de/mote/schema"
 )
 
 // ToolInputError is returned by Tool.Execute when the call's input fails to

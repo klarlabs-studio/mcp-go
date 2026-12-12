@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestSkills_DiscoverAndRead(t *testing.T) {

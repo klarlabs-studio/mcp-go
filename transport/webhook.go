@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // WebhookNotifier delivers JSON-RPC notifications to a client-controlled HTTP

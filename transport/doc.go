@@ -39,6 +39,6 @@
 //
 // Most users should use the mcp package's convenience functions:
 //
-//	mcp.ServeStdio(ctx, srv)
-//	mcp.ServeHTTP(ctx, srv, ":8080")
+//	mote.ServeStdio(ctx, srv)
+//	mote.ServeHTTP(ctx, srv, ":8080")
 package transport

@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 func TestStdioHTTP_RoundTrip(t *testing.T) {

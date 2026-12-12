@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // generateTestCert builds an in-memory ECDSA cert + key valid for

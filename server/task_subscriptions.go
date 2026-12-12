@@ -3,7 +3,7 @@ package server
 import (
 	"sync"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 // taskSubscriptions maps task IDs to the subscriptions/listen streams that

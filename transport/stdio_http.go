@@ -8,8 +8,8 @@ import (
 	"os"
 	"strings"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 // HTTPFrame type values and common header values for stdio+http.

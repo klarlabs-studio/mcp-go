@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
 )
 
 // HTTPTransport speaks JSON-RPC to an MCP server over HTTP. It mirrors

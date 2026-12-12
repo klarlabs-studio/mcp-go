@@ -1,4 +1,4 @@
-package mcp
+package mote
 
 import (
 	"context"
@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/server"
 )
 
 func TestModern_RequiredToolWithoutTasksExtension(t *testing.T) {

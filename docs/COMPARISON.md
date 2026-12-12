@@ -1,447 +1,113 @@
-# Comparison: MCP Go SDK vs mark3labs/mcp-go vs mcp-go
+# Mote, mark3labs/mcp-go and the official Go SDK
 
-This document explains the differences between the three main ways to build Model Context Protocol (MCP) servers in Go, and helps you choose the right abstraction level for your use case.
+Three Go libraries implement the Model Context Protocol (MCP). mark3labs/mcp-go
+and the official SDK both expose a package named `mcp`, and Mote did too
+before v1.31.0 (as `go.klarlabs.de/mcp`). Their APIs are unrelated, so code
+written for one does not compile against another. This page describes how they differ,
+so you can tell which library a snippet belongs to and pick the one that fits
+your project.
 
----
+| | **Mote** (this repository) | **mark3labs/mcp-go** | **Official Go SDK** |
+|---|---|---|---|
+| Module | `go.klarlabs.de/mote` | `github.com/mark3labs/mcp-go` | `github.com/modelcontextprotocol/go-sdk` |
+| Packages | `mote`, plus `client`, `middleware`, `transport`, `testutil`, … | `mcp`, `server`, `client` | `mcp`, `jsonrpc`, `auth`, … |
+| Maintainer | Klarlabs | mark3labs and community | Model Context Protocol project |
+| Relationship | independent implementation; depends on neither of the others | independent | reference SDK for the spec |
 
-## TL;DR
+Mote was previously published as "Klarlabs mcp-go" under
+`go.klarlabs.de/mcp`. That path still works: v1.31.0 of it is a deprecated
+forwarding module (see [ADR 0001](./adr/0001-module-path-mote.md)).
 
-- **MCP Go SDK** → protocol correctness (lowest-level)
-- **mark3labs/mcp-go** → community SDK convenience (still SDK-style)
-- **mcp-go** → application framework (typed DX + production defaults)
-
-If you know HTTP:
-
-- MCP Go SDK ≈ `net/http`
-- mcp-go ≈ **Gin**
-
----
-
-## The MCP stack (layered model)
-
-```
-┌───────────────────────────────┐
-│ mcp-go (this project)         │ ← Framework
-├───────────────────────────────┤
-│ mark3labs/mcp-go              │ ← Community SDK
-├───────────────────────────────┤
-│ MCP Go SDK                    │ ← Protocol SDK
-└───────────────────────────────┘
-```
-
-These projects are complementary, not mutually exclusive.
-Each exists at a different layer of abstraction.
+The details of the other two libraries below come from their own READMEs
+(mark3labs/mcp-go v1.7, go-sdk v1.9). Check their documentation for current
+APIs.
 
 ---
 
-## 1) "Hello Tool" — registering a tool
+## Registering a tool
 
-### MCP Go SDK (protocol-level)
-
-You typically:
-
-- decode MCP messages
-- switch on message types
-- dispatch tool calls manually
+**Mote** uses a builder. The handler is a plain Go function, the input
+schema is generated from the input struct, and the return value is
+serialized for you:
 
 ```go
-// PSEUDO: protocol SDK style (manual dispatch)
-for {
-    raw := readMessage()
-    msg := mcp.Decode(raw)
-
-    switch msg.Type {
-    case "tools/call":
-        name := msg.Params["name"].(string)
-        args := msg.Params["arguments"].(map[string]any)
-
-        switch name {
-        case "hello":
-            // manually decode args
-            // call handler
-            // encode response
-        default:
-            // return tool not found error
-        }
-    }
-}
-```
-
-You get correctness + control, but you write the app framework yourself.
-
----
-
-### mark3labs/mcp-go (SDK convenience)
-
-You typically get:
-
-- a server object
-- a way to register tools
-
-…but handler inputs are commonly still untyped and validation is manual.
-
-```go
-// PSEUDO: SDK style
-srv := mcp.NewServer()
-
-srv.RegisterTool("hello", func(ctx context.Context, args map[string]any) (any, error) {
-    name, _ := args["name"].(string)
-    return "Hello " + name, nil
-})
-
-srv.ServeStdio()
-```
-
-### mcp-go (this project — framework)
-
-You write:
-
-- typed input struct
-- handler receives typed data
-- schema + validation happen automatically
-
-```go
-srv := mcp.NewServer(mcp.ServerInfo{Name: "example", Version: "0.1.0"})
-
 type HelloInput struct {
-    Name string `json:"name"`
+    Name string `json:"name" jsonschema:"required,description=Who to greet"`
 }
+
+srv := mote.NewServer(mote.ServerInfo{Name: "example", Version: "0.1.0"})
 
 srv.Tool("hello").
     Description("Say hello").
-    Handler(func(ctx context.Context, in HelloInput) (any, error) {
+    Handler(func(ctx context.Context, in HelloInput) (string, error) {
         return "Hello " + in.Name, nil
     })
-
-mcp.ServeStdio(ctx, srv)
 ```
 
----
+**mark3labs/mcp-go** declares the tool and its parameters with option
+functions (`mcp.NewTool("hello", mcp.WithString("name", mcp.Required()))`),
+registers it with `s.AddTool(tool, handler)`, and passes the handler an
+`mcp.CallToolRequest` (`request.RequireString("name")`). The handler returns
+an `*mcp.CallToolResult`.
 
-## 2) Typed input + validation
+**The official Go SDK** registers a typed handler with the generic
+`mcp.AddTool(server, &mcp.Tool{Name: "hello"}, handler)`. The handler has the
+signature `func(ctx, *mcp.CallToolRequest, In) (*mcp.CallToolResult, Out, error)`,
+and the input and output schemas are inferred from `In` and `Out`.
 
-### MCP Go SDK
+## Validation
 
-You validate manually.
+Mote validates arguments against the generated schema before the handler
+runs (`required`, `minimum`/`maximum`, `enum`, and the field types) and
+answers invalid input with a JSON-RPC invalid-params error. Opt out per tool
+with `SkipValidation()`.
 
-```go
-args := msg.Params["arguments"].(map[string]any)
+## Middleware
 
-name, ok := args["name"].(string)
-if !ok || name == "" {
-    return mcp.ErrorInvalidParams("name is required")
-}
-```
-
-### mark3labs/mcp-go
-
-Still typically manual (or you add your own validation library).
-
-```go
-srv.RegisterTool("hello", func(ctx context.Context, args map[string]any) (any, error) {
-    name, _ := args["name"].(string)
-    if name == "" {
-        return nil, errors.New("name is required")
-    }
-    return "Hello " + name, nil
-})
-```
-
-### mcp-go
-
-Use struct tags + schema generation, and invalid input never reaches your handler.
-
-```go
-type SearchInput struct {
-    Query string `json:"query" jsonschema:"minLength=1"`
-    Limit int    `json:"limit" jsonschema:"minimum=1,maximum=100"`
-}
-
-srv.Tool("search").
-    Handler(func(ctx context.Context, in SearchInput) ([]Result, error) {
-        // in.Query is guaranteed non-empty
-        // in.Limit is guaranteed 1..100
-        return svc.Search(ctx, in.Query, in.Limit)
-    })
-```
-
----
-
-## 3) Middleware (auth, timeouts, logging)
-
-### MCP Go SDK
-
-No standard middleware concept; you wrap handlers yourself.
-
-```go
-handler := func(ctx context.Context, msg mcp.Message) (mcp.Message, error) {
-    // ...
-}
-
-handler = withTimeout(5*time.Second, handler)
-handler = withAuth(authz, handler)
-handler = withLogging(log, handler)
-```
-
-### mark3labs/mcp-go
-
-Often similar: you compose wrappers around your registrations.
-
-```go
-srv.RegisterTool("search", withAuth(func(ctx context.Context, args map[string]any) (any, error) {
-    // ...
-}))
-```
-
-### mcp-go
-
-First-class middleware chain (Gin-style).
+Mote wraps every request, not just tool calls, in a middleware chain with the
+signature `func(next HandlerFunc) HandlerFunc`:
 
 ```go
 srv.Use(
-    middleware.Recover(),
-    middleware.RequestID(),
-    middleware.Timeout(5*time.Second),
-    middleware.Logging(logger),
-    middleware.RateLimit(rps),
+    mote.Recover(),
+    mote.RequestID(),
+    mote.Timeout(30*time.Second),
 )
-// Auth is out of scope: mcp-go never handles tokens or credentials.
-// Inject auth via the client's http.Client transport, or terminate it
-// at the transport/proxy layer or in your own middleware.
 ```
 
----
+The `middleware` package also ships logging, rate limiting, size limits,
+OpenTelemetry, audit and tracing middleware.
+mark3labs/mcp-go offers tool-handler middleware
+(`server.WithToolHandlerMiddleware`).
 
-## 4) Transport (stdio vs HTTP)
+## Transports
 
-### MCP Go SDK
-
-You usually wire your own transport loop or pick one helper.
+One Mote server can be served over any of these transports:
 
 ```go
-// PSEUDO
-t := mcp.NewStdioTransport(os.Stdin, os.Stdout)
-t.Serve(ctx, handler)
+mote.ServeStdio(ctx, srv)                                   // stdio
+mote.ServeHTTP(ctx, srv, ":8080")                           // Streamable HTTP, stateless 2026-07-28
+mote.ServeHTTP(ctx, srv, ":8080", mote.WithStreamableStateful()) // session-based 2025-03-26
+mote.ServeWebSocket(ctx, srv, ":8081")                      // WebSocket
+mote.ServeGRPC(ctx, srv, ":9090")                           // gRPC
 ```
 
-### mark3labs/mcp-go
+## Spec revisions
 
-Typically provides stdio server helpers; HTTP may be separate or DIY.
+Mote negotiates the protocol revision per request, from 2024-11-05 through
+2026-07-28, including the stateless 2026-07-28 surface (`server/discover`,
+`subscriptions/listen`, input-required retries). All of it ships on the v1
+module path. See [revisions-roadmap.md](./revisions-roadmap.md) for the
+status of each revision.
 
-```go
-srv := mcp.NewServer()
-// register tools...
-srv.ServeStdio()
-```
+## Choosing
 
-### mcp-go
+- **The official Go SDK** is the reference implementation, maintained
+  alongside the specification.
+- **mark3labs/mcp-go** is widely used and has a large community and many
+  examples.
+- **Mote** suits you if you want to register tools as plain typed Go functions,
+  apply one middleware chain to every request, and serve the same server over
+  stdio, HTTP, WebSocket or gRPC.
 
-Same server, multiple transports.
-
-```go
-// stdio
-mcp.ServeStdio(ctx, srv)
-
-// HTTP + SSE
-mcp.ServeHTTP(ctx, srv, ":8080")
-```
-
----
-
-## 5) Resources (URI templates & resource responses)
-
-### MCP Go SDK (protocol-level)
-
-You typically:
-
-- parse the URI yourself
-- extract path segments manually
-- construct the resource response by hand
-
-```go
-// PSEUDO: protocol SDK style
-if msg.Type == "resources/read" {
-    uri := msg.Params["uri"].(string)
-
-    // manual parsing
-    id := strings.TrimPrefix(uri, "incidents://")
-
-    data, err := loadIncident(id)
-    if err != nil {
-        return mcp.ErrorNotFound("incident not found")
-    }
-
-    return mcp.Resource{
-        URI:  uri,
-        MIME: "application/json",
-        Data: data,
-    }, nil
-}
-```
-
-### mark3labs/mcp-go (SDK convenience)
-
-You usually register a handler, but URI parsing and validation are still manual.
-
-```go
-// PSEUDO: SDK style
-srv.RegisterResource("incidents", func(ctx context.Context, uri string) (mcp.Resource, error) {
-    id := strings.TrimPrefix(uri, "incidents://")
-
-    inc, err := loadIncident(id)
-    if err != nil {
-        return mcp.Resource{}, err
-    }
-
-    return mcp.Resource{
-        URI:  uri,
-        MIME: "application/json",
-        Data: inc,
-    }, nil
-})
-```
-
-### mcp-go (this project — framework)
-
-You declare a URI template, get structured params, and return a typed resource.
-
-```go
-srv.Resource("incidents://{id}").
-    Name("Incident").
-    Description("Incident resource").
-    MimeType("application/json").
-    Handler(func(ctx context.Context, uri string, params map[string]string) (*mcp.ResourceContent, error) {
-        id := params["id"]
-
-        inc, err := loadIncident(id)
-        if err != nil {
-            return nil, err
-        }
-
-        data, _ := json.Marshal(inc)
-        return &mcp.ResourceContent{
-            URI:      uri,
-            MimeType: "application/json",
-            Text:     string(data),
-        }, nil
-    })
-```
-
-**Key difference:**
-
-- No manual URI parsing
-- Clear URI contracts via templates
-- Consistent error handling
-
----
-
-## 6) Prompts (structured, reusable prompts)
-
-### MCP Go SDK (protocol-level)
-
-You manage prompt definitions and parameters yourself.
-
-```go
-// PSEUDO: protocol SDK style
-if msg.Type == "prompts/get" && msg.Params["name"] == "summarize_incident" {
-    return mcp.Prompt{
-        Name:    "summarize_incident",
-        Content: "Summarize incident {{id}} with severity {{severity}}",
-    }, nil
-}
-```
-
-### mark3labs/mcp-go (SDK convenience)
-
-Prompt registration is usually lightweight but still unstructured.
-
-```go
-// PSEUDO: SDK style
-srv.RegisterPrompt("summarize_incident", func(ctx context.Context, args map[string]any) (string, error) {
-    return fmt.Sprintf(
-        "Summarize incident %v with severity %v",
-        args["id"],
-        args["severity"],
-    ), nil
-})
-```
-
-### mcp-go (this project — framework)
-
-Prompts are first-class, with declared arguments and self-documenting.
-
-```go
-srv.Prompt("summarize_incident").
-    Description("Summarize an incident for an LLM").
-    Argument("id", "Incident ID", true).
-    Argument("severity", "Incident severity level", true).
-    Handler(func(ctx context.Context, args map[string]string) (*mcp.PromptResult, error) {
-        return &mcp.PromptResult{
-            Description: fmt.Sprintf("Summary for incident %s", args["id"]),
-            Messages: []mcp.PromptMessage{
-                {
-                    Role: "user",
-                    Content: mcp.TextContent{
-                        Type: "text",
-                        Text: fmt.Sprintf("Summarize incident %s with severity %s", args["id"], args["severity"]),
-                    },
-                },
-            },
-        }, nil
-    })
-```
-
-**Key difference:**
-
-- Declared arguments with descriptions and required flags
-- Automatic schema exposure for introspection
-- Reusable across tools, resources, and agents
-
----
-
-## Feature comparison (summary)
-
-| Capability | MCP Go SDK | mark3labs/mcp-go | mcp-go |
-|------------|------------|------------------|--------|
-| Abstraction level | Protocol | SDK | Framework |
-| Typed handlers | ❌ | ❌ | ✅ |
-| Auto JSON Schema | ❌ | ❌ | ✅ |
-| Input validation | ❌ | Manual | Automatic |
-| URI template resources | ❌ | ❌ | ✅ |
-| Structured prompts | ❌ | ❌ | ✅ |
-| Middleware | ❌ | ❌ | ✅ |
-| Rate limit / size limit hooks | ❌ | ❌ | ✅ |
-| Auth handling | n/a | n/a | Out of scope (inject via http.Client) |
-| Transport abstraction | ❌ | Limited | Pluggable |
-| Production defaults | ❌ | ❌ | ✅ |
-| Best for | SDK authors | SDK users | App developers |
-
----
-
-## When to choose what
-
-### Choose MCP Go SDK if you…
-
-- need maximum control
-- want to stay closest to the spec
-- are building another SDK / client
-
-### Choose mark3labs/mcp-go if you…
-
-- want a popular community SDK
-- are experimenting / prototyping quickly
-- prefer "bring your own architecture"
-
-### Choose mcp-go if you…
-
-- want typed handlers + schema + validation
-- need middleware & production defaults
-- deploy MCP servers as real services
-
----
-
-## Migration
-
-Coming from mark3labs/mcp-go?
-
-See: [Migration Guide](./MIGRATION.md)
+Moving code over? See the [migration guide](./MIGRATION.md).

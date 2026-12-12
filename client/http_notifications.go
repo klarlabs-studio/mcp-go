@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
 )
 
 // NotificationHandler receives a server-initiated JSON-RPC notification: a

@@ -1,11 +1,11 @@
-package mcp
+package mote
 
 import (
 	"encoding/json"
 	"strings"
 	"testing"
 
-	"go.klarlabs.de/mcp/server"
+	"go.klarlabs.de/mote/server"
 )
 
 // server.StructuredResult's MarshalJSON omits a nil StructuredContent, but the

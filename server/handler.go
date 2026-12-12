@@ -1,6 +1,6 @@
 package server
 
-import "go.klarlabs.de/mcp/middleware"
+import "go.klarlabs.de/mote/middleware"
 
 // HandlerFunc is the signature for request handlers.
 //

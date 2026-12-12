@@ -5,7 +5,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"go.klarlabs.de/mcp/client"
+	"go.klarlabs.de/mote/client"
 )
 
 func TestValidateCommand(t *testing.T) {

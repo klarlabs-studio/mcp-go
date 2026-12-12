@@ -3,16 +3,18 @@ package transport_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
 	"github.com/gorilla/websocket"
 
-	"go.klarlabs.de/mcp/protocol"
-	"go.klarlabs.de/mcp/transport"
+	"go.klarlabs.de/mote/protocol"
+	"go.klarlabs.de/mote/transport"
 )
 
 func TestWebSocket(t *testing.T) {
@@ -151,6 +153,11 @@ func TestWebSocket_Security(t *testing.T) {
 
 		oversize := `{"jsonrpc":"2.0","id":1,"method":"test","params":{"x":"` + strings.Repeat("a", 4096) + `"}}`
 		if err := conn.WriteMessage(websocket.TextMessage, []byte(oversize)); err != nil {
+			// The server may enforce the limit and reset the connection before
+			// the client has finished writing; that is the rejection under test.
+			if errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE) {
+				return
+			}
 			t.Fatalf("write failed: %v", err)
 		}
 

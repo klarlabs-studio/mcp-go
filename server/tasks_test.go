@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestTaskManager(t *testing.T) {

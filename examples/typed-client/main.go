@@ -22,8 +22,8 @@ import (
 	"os"
 	"time"
 
-	"go.klarlabs.de/mcp"
-	"go.klarlabs.de/mcp/client"
+	"go.klarlabs.de/mote"
+	"go.klarlabs.de/mote/client"
 )
 
 // GreetInput is the input for the greet tool.
@@ -83,7 +83,7 @@ func main() {
 // startServer launches an in-process MCP server over HTTP and returns its
 // address once it is ready to serve requests.
 func startServer(ctx context.Context) string {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "typed-client-example",
 		Version: "1.0.0",
 	})
@@ -103,7 +103,7 @@ func startServer(ctx context.Context) string {
 	_ = ln.Close()
 
 	go func() {
-		if err := mcp.ServeHTTP(ctx, srv, addr); err != nil && ctx.Err() == nil {
+		if err := mote.ServeHTTP(ctx, srv, addr); err != nil && ctx.Err() == nil {
 			log.Printf("server: %v", err)
 		}
 	}()

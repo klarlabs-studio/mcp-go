@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"go.klarlabs.de/mcp/client"
-	"go.klarlabs.de/mcp/protocol"
+	"go.klarlabs.de/mote/client"
+	"go.klarlabs.de/mote/protocol"
 )
 
 func TestNew(t *testing.T) {

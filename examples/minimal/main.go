@@ -6,7 +6,7 @@ import (
 	"context"
 	"os"
 
-	"go.klarlabs.de/mcp"
+	"go.klarlabs.de/mote"
 )
 
 // EchoInput is the input for the echo tool.
@@ -15,7 +15,7 @@ type EchoInput struct {
 }
 
 func main() {
-	srv := mcp.NewServer(mcp.ServerInfo{
+	srv := mote.NewServer(mote.ServerInfo{
 		Name:    "minimal",
 		Version: "1.0.0",
 	})
@@ -27,7 +27,7 @@ func main() {
 		})
 
 	ctx := context.Background()
-	if err := mcp.ServeStdio(ctx, srv); err != nil {
+	if err := mote.ServeStdio(ctx, srv); err != nil {
 		os.Exit(1)
 	}
 }

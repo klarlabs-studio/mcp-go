@@ -77,6 +77,14 @@ jobs:
       #
       # Verified under the shared default (1.17.0): 4 baselined, 1 new (medium,
       # below the crit/high gate).
+      #
+      # Those 4 baselined findings no longer occur under current nox, on main
+      # as well, so .nox/baseline.json matched nothing and the gate failed as
+      # fingerprint drift. The baseline is removed and the gate runs strict:
+      # without a baseline a non-strict gate is report-only, which would turn
+      # this REQUIRED check into one that asserts nothing. Strict fails on any
+      # net-new critical/high and on code-security findings at any severity.
+      nox-strict: true
 
   # When warden already validated this commit, the reusable workflow above is
   # skipped and never creates `ci / Lint` etc. Branch protection still wants
